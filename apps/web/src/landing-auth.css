@@ -1,0 +1,260 @@
+#login-modal {
+    --auth-control-line: #738879;
+    --auth-error: #912c20;
+    --auth-error-surface: #fff0ed;
+
+    box-sizing: border-box;
+    width: min(860px, calc(100% - 32px));
+    max-height: calc(100dvh - 32px);
+    margin: auto;
+    color-scheme: light;
+    border: 1px solid var(--garden-line);
+    border-radius: 18px;
+    background: var(--garden-surface);
+    color: var(--garden-ink);
+    font-family: var(--font-heading);
+    box-shadow: none;
+}
+
+html.dark #login-modal {
+    --auth-control-line: #6f907a;
+    --auth-error: #ffc4b9;
+    --auth-error-surface: #3d241f;
+    color-scheme: dark;
+}
+
+#login-modal::backdrop {
+    background: rgb(14 35 22 / 58%);
+    backdrop-filter: none;
+}
+
+#login-modal .auth-layout {
+    grid-template-columns: minmax(0, .86fr) minmax(0, 1fr);
+    min-height: 0;
+}
+
+#login-modal .auth-story {
+    justify-content: flex-start;
+    gap: 22px;
+    padding: clamp(24px, 3.3vw, 42px);
+    background: var(--garden-mint);
+    color: var(--garden-ink);
+}
+
+#login-modal .auth-story .brand {
+    align-self: flex-start;
+    min-height: 44px;
+    color: var(--garden-ink);
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+
+#login-modal .auth-story :is(.brand-mark, .brand-badge) {
+    background: var(--garden-accent);
+    color: var(--garden-ink-accent);
+}
+
+#login-modal .auth-story h2 {
+    margin: 0 0 10px;
+    color: var(--garden-ink);
+    font: 800 clamp(1.5rem, 3vw, 2.25rem) / 1.13 var(--font-heading);
+    letter-spacing: -.035em;
+    text-wrap: balance;
+}
+
+#login-modal .auth-story-copy p,
+#login-modal .auth-story-footer {
+    color: var(--garden-ink-muted);
+    font-size: .875rem;
+    line-height: 1.6;
+}
+
+#login-modal .auth-story img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 3;
+    border-radius: 12px;
+    object-fit: cover;
+    object-position: 50% 55%;
+}
+
+#login-modal .auth-story-footer {
+    padding-top: 16px;
+    border-color: var(--garden-line);
+}
+
+#login-modal .auth-story-footer i { color: var(--garden-brand); }
+
+#login-modal .auth-panel {
+    min-width: 0;
+    padding: 55px clamp(24px, 4vw, 48px) 28px;
+}
+
+#login-modal .auth-panel h2 {
+    margin: 0;
+    color: var(--garden-ink);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    font-weight: 800;
+    line-height: 1.15;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+
+#login-modal .auth-panel > p {
+    color: var(--garden-ink-muted);
+    font-size: .875rem;
+    line-height: 1.55;
+}
+
+#login-modal :is(.auth-close, .password-toggle) {
+    display: inline-grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 8px;
+    color: var(--garden-ink-muted);
+}
+
+#login-modal .auth-close {
+    top: 8px;
+    right: 8px;
+}
+
+#login-modal .password-toggle {
+    top: 50%;
+    right: 2px;
+    transform: translateY(-50%);
+}
+
+#login-modal .google-button {
+    margin-top: 21px;
+    background: var(--garden-surface);
+    border-color: var(--auth-control-line);
+    color: var(--garden-ink);
+    font-size: .875rem;
+    font-weight: 700;
+}
+
+#login-modal .google-button svg { flex: 0 0 auto; }
+
+#login-modal .auth-divider {
+    gap: 10px;
+    margin: 14px 0;
+    color: var(--garden-ink-muted);
+    font-size: .8125rem;
+}
+
+#login-modal .auth-divider::before,
+#login-modal .auth-divider::after { background: var(--garden-line); }
+
+#login-modal .auth-field { margin-bottom: 10px; }
+
+#login-modal .auth-field label {
+    color: var(--garden-ink);
+    font-size: .84375rem;
+    font-weight: 700;
+}
+
+#login-modal .auth-field-heading {
+    align-items: center;
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 0;
+}
+
+#login-modal .auth-field-heading label { margin-bottom: 0; }
+
+#login-modal .text-button {
+    min-height: 44px;
+    border-radius: 4px;
+    color: var(--garden-brand);
+    font-size: .8125rem;
+    font-weight: 700;
+}
+
+#login-modal .auth-field input {
+    min-height: 48px;
+    border-color: var(--auth-control-line);
+    background: var(--garden-surface);
+    color: var(--garden-ink);
+    font-size: 1rem;
+}
+
+#login-modal .auth-field input::placeholder { color: var(--garden-ink-muted); }
+#login-modal .auth-field input:focus { border-color: var(--garden-brand); }
+#login-modal .password-field input { padding-inline-end: 50px; }
+
+#login-modal .auth-submit {
+    margin-top: 16px;
+    border-color: transparent;
+    background: var(--garden-accent);
+    color: var(--garden-ink-accent);
+    font-size: .875rem;
+    font-weight: 800;
+    box-shadow: none;
+    transform: none;
+}
+
+#login-modal :is(.google-button, .auth-submit):disabled,
+#login-modal .text-button:disabled {
+    cursor: wait;
+    opacity: .75;
+}
+
+#login-modal .auth-feedback {
+    border-color: transparent;
+    background: var(--auth-error-surface);
+    color: var(--auth-error);
+    font-size: .8125rem;
+    line-height: 1.5;
+}
+
+#login-modal .auth-feedback.is-success {
+    background: var(--garden-mint);
+    color: var(--garden-ink);
+}
+
+#login-modal .auth-panel .auth-new-account {
+    margin-top: 16px;
+    font-size: .8125rem;
+}
+
+#login-modal .auth-new-account strong {
+    color: var(--garden-ink);
+    font-weight: 700;
+}
+
+#login-modal .auth-trust {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-color: var(--garden-line);
+    color: var(--garden-ink-muted);
+    font-size: .75rem;
+    line-height: 1.45;
+}
+
+#login-modal :focus-visible {
+    outline: 2px solid var(--garden-brand);
+    outline-offset: 2px;
+}
+
+#login-modal .password-toggle:focus-visible { outline-offset: -4px; }
+
+@media (hover: hover) {
+    #login-modal :is(.auth-close, .password-toggle, .google-button):not(:disabled):hover {
+        background: var(--garden-mint);
+        color: var(--garden-ink);
+    }
+
+    #login-modal .auth-submit:not(:disabled):hover { filter: brightness(.94); }
+}
+
+@media (max-width: 700px) {
+    #login-modal { max-width: 460px; }
+    #login-modal .auth-layout { grid-template-columns: minmax(0, 1fr); }
+    #login-modal .auth-story { display: none; }
+    #login-modal .auth-panel { padding: 51px 20px 23px; }
+}

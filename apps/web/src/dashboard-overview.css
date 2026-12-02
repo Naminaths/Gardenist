@@ -1,0 +1,492 @@
+#view-overview {
+  container-type: inline-size;
+  gap: clamp(20px, 2.5vw, 36px);
+}
+
+.garden-brief {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
+  align-items: center;
+  gap: clamp(16px, 3.25vw, 44px);
+}
+
+.garden-brief-content {
+  min-width: 0;
+  padding-block: 10px;
+}
+
+.garden-brief h1 {
+  color: var(--text-primary);
+  font-size: clamp(2.6rem, 5vw, 4.25rem);
+  line-height: 1.05;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.garden-brief-status {
+  display: grid;
+  gap: 5px;
+  margin-top: 15px;
+}
+
+.garden-connection {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+
+.garden-connection-dot {
+  flex: 0 0 8px;
+  height: 8px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+
+.garden-connection.is-online { color: var(--brand-primary); }
+.garden-connection.is-online .garden-connection-dot { background: currentColor; }
+.garden-connection.is-offline { color: var(--warning); }
+
+.dashboard-timestamp {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.garden-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 20px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: var(--dashboard-accent);
+  color: var(--dashboard-accent-ink);
+  font: inherit;
+  font-size: 0.83rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.garden-model {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  min-width: 0;
+  min-height: 240px;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--dashboard-model-bg);
+}
+
+.garden-model :is(canvas, .garden-model-fallback) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.garden-model canvas { visibility: hidden; pointer-events: none; }
+
+.garden-model-fallback {
+  object-fit: cover;
+  object-position: center 49%;
+}
+
+.garden-model:not(.is-rendered) figcaption,
+.garden-model.is-rendered .garden-model-fallback { visibility: hidden; }
+
+.garden-model.is-rendered canvas { visibility: visible; }
+
+.garden-model figcaption {
+  align-self: end;
+  justify-self: start;
+  position: relative;
+  margin: 14px 15px;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 750;
+  pointer-events: none;
+}
+
+.garden-model-rotate {
+  position: absolute;
+  inset: auto 10px 10px auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 0.77rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#view-overview .weather-alert-banner {
+  align-items: center;
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--warning);
+  background: var(--warning-light);
+  border: 1px solid var(--border-color);
+  font-size: 0.88rem;
+}
+
+.garden-summary {
+  display: grid;
+  grid-template-columns: 1.35fr repeat(3, minmax(0, 1fr));
+  margin: 0;
+  padding-block: 2px 18px;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.garden-summary > div { min-width: 0; padding: 0 16px; }
+.garden-summary > div:first-child { padding-inline-start: 0; }
+.garden-summary > div + div { border-inline-start: 1px solid var(--border-color); }
+
+.garden-summary dt {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.garden-summary dd { margin: 3px 0 0; }
+
+.garden-summary strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: clamp(1.03rem, 1.45vw, 1.25rem);
+  font-weight: 800;
+  line-height: 1.24;
+  font-variant-numeric: tabular-nums;
+}
+
+.garden-summary-condition[data-tone="attention"] strong { color: var(--warning); }
+
+.garden-summary small {
+  display: block;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.garden-workbench {
+  display: grid;
+  grid-template-columns: minmax(260px, 1fr) minmax(0, 1.85fr);
+  grid-template-areas: "sensors trend" "actuators actuators";
+  align-items: start;
+  gap: clamp(20px, 2.6vw, 36px);
+}
+
+.garden-sensors { grid-area: sensors; min-width: 0; }
+.garden-actuators { grid-area: actuators; min-width: 0; }
+.garden-trend { grid-area: trend; min-width: 0; }
+
+.garden-section-heading { margin-bottom: 12px; }
+
+#view-overview .garden-section-heading h2,
+#view-overview .garden-trend h2 {
+  color: var(--text-primary);
+  font-size: clamp(1.12rem, 1.6vw, 1.42rem);
+  line-height: 1.24;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+.garden-section-heading p,
+.garden-trend-header p {
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  line-height: 1.45;
+}
+
+.garden-sensor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--border-color);
+}
+
+#dashboard-app .garden-sensor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "label value" "status value";
+  gap: 2px 11px;
+  align-items: center;
+  min-width: 0;
+  min-height: 60px;
+  padding: 8px clamp(10px, 1.15vw, 16px);
+  border: 0;
+  border-radius: 0;
+  background: var(--surface-card);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: start;
+  box-shadow: none;
+  transform: none;
+  transition: background-color 160ms ease;
+}
+
+#dashboard-app .garden-sensor.is-selected {
+  background: var(--brand-primary-light);
+  box-shadow: inset 3px 0 var(--dashboard-accent);
+}
+
+#dashboard-app .garden-sensor:focus-visible { z-index: 1; outline-offset: -4px; }
+
+.garden-sensor-name {
+  grid-area: label;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--text-secondary);
+  font-size: 0.83rem;
+  font-weight: 800;
+  line-height: 1.3;
+  transform-origin: left center;
+}
+
+.garden-sensor-name i { color: var(--brand-primary); }
+
+.garden-sensor-reading {
+  grid-area: value;
+  display: block;
+  color: var(--text-primary);
+  font-size: clamp(1.2rem, 1.85vw, 1.55rem);
+  line-height: 1.08;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.garden-sensor .metric-status {
+  grid-area: status;
+  margin-inline-start: 0;
+  justify-self: start;
+  padding: 0;
+  background: none;
+  font-size: 0.77rem;
+  font-weight: 650;
+  white-space: normal;
+  text-align: start;
+}
+
+.garden-sensor .tone-muted { color: var(--text-muted); }
+.garden-sensor .tone-good { color: var(--brand-primary); }
+.garden-sensor .tone-info { color: var(--info); }
+.garden-sensor .tone-warning { color: var(--warning); }
+.garden-sensor .tone-danger { color: var(--danger); }
+
+.garden-actuator-list {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-card);
+  list-style: none;
+}
+
+.garden-actuator {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 11px;
+  min-height: 68px;
+  padding: 7px clamp(8px, 1.2vw, 16px);
+}
+
+.garden-actuator + .garden-actuator { border-inline-start: 1px solid var(--border-color); }
+
+.garden-actuator-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  aspect-ratio: 1;
+  border-radius: 9px;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+
+.garden-actuator.device-active .garden-actuator-icon {
+  background: var(--brand-primary-light);
+  color: var(--brand-primary);
+}
+
+.garden-actuator-detail { display: grid; gap: 2px; }
+.garden-actuator-detail label { font-size: 0.9rem; font-weight: 800; }
+
+.garden-actuator-detail .device-status {
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.garden-actuator-detail .is-on { color: var(--brand-primary); }
+.garden-actuator-detail .is-alert,
+.garden-actuator-feedback.is-error { color: var(--danger); }
+
+.garden-actuator-feedback {
+  margin-top: 8px;
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+}
+
+.garden-actuator-feedback:empty { margin: 0; }
+
+.garden-trend {
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  position: relative;
+  padding: clamp(14px, 1.8vw, 23px);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--surface-card);
+}
+
+.garden-trend-marker {
+  position: absolute;
+  inset: 0 auto auto 16px;
+  width: min(80px, 22%);
+  height: 2px;
+  background: var(--dashboard-accent);
+  transform-origin: left;
+}
+
+.garden-trend-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.garden-chart-filters {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--border-color);
+  border-radius: 9px;
+  background: var(--bg-secondary);
+}
+
+.garden-chart-filters .time-filter-btn {
+  min-height: 44px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 0.78rem;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.garden-chart-filters .time-filter-btn:hover { color: var(--text-primary); }
+.garden-chart-filters .time-filter-btn.is-active { font-weight: 800; box-shadow: none; }
+
+#view-overview .garden-chart-frame {
+  display: grid;
+  place-items: stretch;
+  min-width: 0;
+  height: clamp(235px, 28vw, 360px);
+  flex: 1 0 auto;
+}
+
+.garden-chart-empty {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 18px;
+  border: 1px dashed var(--border-color);
+  border-radius: 8px;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  text-align: center;
+}
+
+.garden-chart-empty p { max-width: 29ch; }
+.garden-chart-empty i { color: var(--brand-primary); font-size: 1.25rem; }
+#view-overview [hidden] { display: none !important; }
+
+#dashboard-app .topbar { position: relative; }
+
+.dashboard-scroll-progress {
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--dashboard-accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  pointer-events: none;
+}
+
+@media (hover: hover) {
+  .garden-jump:hover { background: var(--dashboard-accent-hover); }
+  .garden-model-rotate:hover { background: var(--brand-primary-light); }
+  #dashboard-app .garden-sensor:not(.is-selected):hover { background: var(--bg-secondary); }
+}
+
+@container (max-width: 920px) {
+  .garden-actuator-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garden-actuator:nth-child(odd) { border-inline-start: 0; }
+  .garden-actuator:nth-child(n + 3) { border-top: 1px solid var(--border-color); }
+}
+
+@container (max-width: 740px) {
+  .garden-workbench {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "sensors" "trend" "actuators";
+  }
+
+  .garden-sensor-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .garden-model { min-height: 200px; }
+}
+
+@container (max-width: 550px) {
+  .garden-brief { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .garden-brief-content { padding-block: 0; }
+  .garden-brief h1 { font-size: clamp(2.4rem, 8.5vw, 3.3rem); }
+  .garden-brief-status { margin-top: 10px; }
+  .garden-jump { margin-top: 14px; }
+  .garden-model { min-height: 169px; }
+  .garden-model-rotate { inset: 10px 10px auto auto; min-width: 44px; padding: 0; }
+  .garden-model-rotate span { display: none; }
+  .garden-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px 0; padding-bottom: 14px; }
+  .garden-summary > div { padding-inline: 10px 5px; }
+  .garden-summary > div:nth-child(odd) { padding-inline-start: 0; border-inline-start: 0; }
+  .garden-summary > div:nth-child(n + 3) { padding-top: 9px; border-top: 1px solid var(--border-color); }
+  #dashboard-app .garden-sensor {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "label" "value" "status";
+    align-content: start;
+    gap: 5px;
+    min-height: 100px;
+  }
+  .garden-sensor-name { font-size: 0.77rem; }
+  .garden-sensor-reading { font-size: 1.42rem; }
+  .garden-actuator-list { grid-template-columns: minmax(0, 1fr); }
+  .garden-actuator + .garden-actuator { border-inline-start: 0; border-top: 1px solid var(--border-color); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-scroll-progress { display: none; }
+}

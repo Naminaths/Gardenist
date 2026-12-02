@@ -65,3 +65,19 @@ Gardenist mengusung estetika **Scandinavian Botanical Laboratory & Precision IoT
 - Tanda hubung em-dash: Gunakan `&mdash;` atau `—` (bukan corrupted `â€”`).
 - Tanda panah arah: Gunakan `&darr;` / `&rarr;` atau ikon FontAwesome (bukan corrupted `â†“`).
 - Persentase: `%` dan tanda rentang `&ndash;` atau `–`.
+
+## Dashboard Gardenist
+
+Dashboard membantu pengelola membaca kondisi kebun sebelum mengambil tindakan. Ringkasan menempatkan koneksi ESP32 dan waktu pembacaan di sebelah model kebun 3D. Enam sensor tampil berdampingan dengan grafik di layar lebar. Setiap pilihan sensor memperbarui tren dan menyorot bagian terkait pada model. Di layar sempit, grafik berada di bawah sensor dan navigasi tetap berada di bawah layar.
+
+Palet dashboard memakai putih `#ffffff`, mint `#edf8eb`, hijau terang `#86df62` untuk tindakan utama, serta hijau gelap `#23643b` untuk teks berwarna. Tema gelap memakai latar `#102019`. Manrope dipakai untuk label dan judul, dengan angka tabular untuk nilai sensor. Model Three.js menggambarkan bedeng, tanaman, probe, dan tangki. Saat WebGL 2 tidak tersedia, foto tanaman di `public/garden-photo.jpg` tampil sebagai pengganti. [Sumber foto](https://images.unsplash.com/photo-1459156212016-c812468e2115)
+
+Garis di bilah atas menunjukkan progres gulir pada tampilan aktif. Panel tren bergerak singkat saat masuk ke area pandang. Model 3D digambar ulang saat pengguna memutar model atau mengganti sensor. Animasi mengikuti preferensi pengurangan gerak di perangkat.
+
+Motion.dev menggeser nilai saat kartu sensor disorot, memberi umpan balik saat kartu ditekan, dan menggerakkan ikon pada kontrol aktuator dan model. Pergerakan terbatas pada isi kontrol sehingga area klik dan susunan panel tetap stabil.
+
+## Landing page
+
+Landing page dan dialog masuk memakai palet, tipografi, dan kontrol yang sama dengan dashboard. Token `--garden-*` dipakai di ketiga tampilan. Miniatur kebun Three.js memperkenalkan probe tanah, tangki, dan sensor udara. Pengunjung dapat memutar model dan memilih bagian yang ingin dilihat, dengan foto kebun sebagai pengganti saat WebGL 2 tidak tersedia.
+
+Simulasi penyiraman menempatkan slider dan hasil aturan di sebelah empat sakelar manual. Pembacaan dan respons aktuator di bagian ini merupakan data simulasi. Progres GSAP mengikuti gulir dan menelusuri alur ESP32, Firebase, lalu dashboard. Motion.dev memberi respons pada tombol, pilihan sensor, serta kontrol simulasi. Animasi mengikuti preferensi pengurangan gerak.

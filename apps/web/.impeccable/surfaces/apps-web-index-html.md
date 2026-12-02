@@ -13,20 +13,19 @@ Mode: Persuade
 ## Direction contract
 
 THESIS:
-Menolak estetika klise AI bertema gelap dengan neon halo dan kartu generik; merangkul estetika Scandinavian botanical laboratory yang bersih, presisi ilmiah, dan interaksi 3D fisik yang ringan dan tanggap.
+Perkenalkan pemantauan dan penyiraman kebun dengan identitas visual dashboard Gardenist dan contoh yang bisa dicoba langsung.
 
 OWN-WORLD:
-Palet porcelain white (#f8faf8) dan botanical emerald (#047857, #10b981) dengan aksen earth terra (#c27847) dan deep slate (#0f172a). Elevasi 1px border subtil dengan bayangan difus alami, tanpa gradien teks atau efek kaca gelap berlebihan.
+Latar putih, panel mint (#edf8eb), hijau terang (#86df62) untuk tindakan utama, dan Manrope mengikuti token dashboard. Panel bersandar pada garis pemisah tipis dan memakai bayangan hanya pada model 3D.
 
 STORY:
-Pengunjung melihat bahwa Gardenist bukan sekadar dashboard simulasi, melainkan sistem IoT presisi yang terhubung langsung ke sensor ESP32 fisik dengan fail-safe lokal, otomatisasi irigasi mikro, dan sinkronisasi Firebase <15ms.
+Pengunjung mengenali probe, tangki, dan sensor udara pada model Three.js, lalu mencoba kelembaban tanah dan empat sakelar di simulator. Alur ESP32, Firebase, dan dashboard menerangkan bagaimana pembacaan perangkat tampil di layar.
 
 FIRST VIEWPORT:
-Kiri: Tipografi tegas dengan kontras tinggi tanpa gradien teks, spesifikasi teknis 6-sensor dan 4-aktuator, CTA utama menuju dashboard dan simulator.
-Kanan: Rig terrarium 3D isometrik berlapis dengan tanaman hidup, probe kelembaban tanah 3D, efek kabut partikel, serta pin telemetri spasial yang terhubung ke koordinat fisik sensor.
+Judul dan dua tindakan berada di kiri. Model kebun yang bisa diputar berada di kanan dengan tiga pilihan komponen. Pada ponsel, judul dan kedua tindakan muncul sebelum model.
 
 FORM:
-Candidate 6 (Precision Botanical Laboratory & Tactile Hardware Rig), seed:157dd5e8c85d4c8f.
+Hero dua kolom, simulator, daftar sensor yang bisa dibuka, diagram alur, dan akses dashboard.
 
 FINISH:
-unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
+Model berbagi scene dengan dashboard. Foto kebun yang sudah ada menjadi pengganti saat WebGL 2 tidak tersedia. GSAP menggerakkan progres gulir dan penjelasan alur. Motion.dev merespons tindakan pengguna dengan gerak singkat.
