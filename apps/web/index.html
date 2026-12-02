@@ -4,16 +4,23 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Dashboard monitoring dan kontrol untuk sistem Smart Garden berbasis IoT secara real-time.">
-    <title>Gardenist — Ruang Tumbuh yang Lebih Baik</title>
-    <meta name="theme-color" content="#234e3c">
+    <title>Gardenist &mdash; Ruang Tumbuh yang Lebih Baik</title>
+    <meta name="theme-color" content="#ffffff">
     <script>try { document.documentElement.classList.toggle('dark', localStorage.getItem('gardenist-theme') === 'dark'); } catch {}</script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="manifest" href="/manifest.json">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+      body { font-size: 16px; font-family: 'Manrope', -apple-system, sans-serif; }
+      h1 { font-size: 2.5rem; line-height: 1.15; }
+      h2 { font-size: 1.75rem; line-height: 1.25; }
+      h3 { font-size: 1.25rem; line-height: 1.35; }
+    </style>
 </head>
 <body>
     <!-- Ambient Background Glows -->
@@ -23,482 +30,486 @@
     <!-- Auth Loading Splash: shown while Firebase resolves session -->
     <div id="auth-loading-splash" class="hidden" style="position:fixed;inset:0;z-index:9999;background:var(--bg-primary,#09090b);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;">
         <div style="font-size:2rem;color:#10b981;"><i class="fa-solid fa-leaf"></i></div>
-        <div style="font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;font-size:1.25rem;color:#f8fafc;letter-spacing:0.05em;">Gardenist</div>
+        <div style="font-family:'Manrope',sans-serif;font-weight:800;font-size:1.25rem;color:#f8fafc;letter-spacing:0.05em;">Gardenist</div>
         <div style="width:40px;height:40px;border:3px solid rgba(16,185,129,0.2);border-top-color:#10b981;border-radius:50%;animation:spin 0.8s linear infinite;"></div>
         <style>@keyframes spin{to{transform:rotate(360deg)}}</style>
     </div>
 
+
     <div id="landing-page">
-        <a class="skip-link" href="#main-content">Lewati ke konten</a>
-        <nav class="site-nav" aria-label="Navigasi utama">
-            <a class="brand" href="#" aria-label="Gardenist beranda"><span class="brand-mark"><i class="fa-solid fa-leaf" aria-hidden="true"></i></span> gardenist<span class="brand-period">.</span></a>
-            <div class="site-nav-links"><a href="#features">Fitur</a><a href="#how-it-works">Cara kerja</a><a href="#product-preview">Preview dashboard <span class="nav-new">DEMO</span></a></div>
-            <div class="site-nav-actions"><button class="btn-icon" onclick="app.toggleTheme()" aria-label="Ganti tema"><i class="fa-solid fa-circle-half-stroke"></i></button><button class="btn btn-primary" onclick="app.showLoginModal()">Masuk <i class="fa-solid fa-arrow-right"></i></button></div>
-        </nav>
+        <a class="landing-skip" href="#main-content">Lewati ke konten</a>
 
-        <main id="main-content">
-            <section class="botanical-hero">
-                <div class="botanical-copy">
-                    <span class="eyebrow"><span class="tiny-dot"></span> A LITTLE TECH. A LOT OF GROWTH.</span>
-                    <h1>Kebun lebih sehat.<br>Hidup lebih <em>tenang.</em></h1>
-                    <p>Kenali kebutuhan tanaman, pantau kondisi kebun, dan atur penyiraman. Semua dari satu ruang yang sederhana.</p>
-                    <div class="hero-actions"><button class="btn btn-primary btn-large" onclick="app.showLoginModal()">Mulai merawat kebun <i class="fa-solid fa-arrow-right"></i></button><a class="btn btn-outline btn-large" href="#product-preview"><i class="fa-regular fa-circle-play"></i> Lihat demo</a></div>
-                    <div class="hero-reassurance"><span><i class="fa-solid fa-check"></i> Masuk dengan Google</span><span><i class="fa-solid fa-check"></i> Pantau dari mana saja</span></div>
-                    <div class="hero-caption"><span class="caption-line"></span><p>Teknologi bekerja di belakang layar.<br><strong>Anda menikmati hasilnya.</strong></p></div>
+        <header class="landing-header">
+            <nav class="landing-shell landing-nav" aria-label="Navigasi utama">
+                <a class="landing-brand" href="#beranda" aria-label="Gardenist beranda">
+                    <span class="landing-brand-mark"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                    <span>gardenist<span class="landing-brand-dot">.</span></span>
+                </a>
+                <div class="landing-nav-links">
+                    <a href="#simulator">Simulasi</a>
+                    <a href="#telemetry">Sensor</a>
+                    <a href="#architecture">Cara kerja</a>
                 </div>
-                <div class="garden-visual" role="img" aria-label="Tanaman hijau dengan ilustrasi kartu pemantauan kebun">
-                    <div class="garden-photo"></div>
-                    <div class="visual-topline"><span><i class="fa-solid fa-seedling"></i> YOUR GARDEN, CONNECTED</span><span class="visual-sample">ILUSTRASI</span></div>
-                    <div class="floating-reading"><span class="reading-icon"><i class="fa-solid fa-droplet"></i></span><div><small>Kelembapan tanah</small><strong>58<span>%</span></strong></div><span class="reading-ideal"><i class="fa-solid fa-check"></i> Ideal</span><div class="reading-track"><span></span></div></div>
-                    <div class="visual-bottom"><span class="visual-orbit"><i class="fa-solid fa-leaf"></i></span><div><span>Lebih dekat dengan alam.</span><strong>Lebih cerdas merawatnya.</strong></div><i class="fa-solid fa-arrow-up-right-from-square"></i></div>
-                    <div class="garden-coordinates">GARDENIST / SMART GARDEN SYSTEM</div>
+                <div class="landing-nav-actions">
+                    <button class="landing-icon-button landing-theme" type="button" onclick="app.toggleTheme()" aria-label="Mode gelap" aria-pressed="false" title="Ganti tema">
+                        <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+                    </button>
+                    <button class="landing-button landing-button-outline" type="button" onclick="app.showLoginModal()">Masuk</button>
                 </div>
-            </section>
+            </nav>
+            <span class="landing-progress" data-landing-progress aria-hidden="true"></span>
+        </header>
 
-            <div class="capability-strip" aria-label="Kemampuan Gardenist"><p>Didesain untuk kebun.<br><strong>Dibangun untuk keseharian.</strong></p><span><i class="fa-solid fa-chart-simple"></i> 6 parameter sensor</span><span><i class="fa-solid fa-sliders"></i> 4 kontrol aktuator</span><span><i class="fa-solid fa-wifi"></i> Data real-time</span><span><i class="fa-solid fa-mobile-screen-button"></i> Akses lintas perangkat</span></div>
-
-            <section id="features" class="product-features section-wrap">
-                <div class="section-heading"><div><span class="eyebrow">SMALL DETAILS. HEALTHIER GARDENS.</span><h2>Lebih paham kebun Anda.</h2></div><p>Dari akar hingga udara sekitar,<br>setiap kebutuhan punya perhatian.</p></div>
-                <div class="benefit-grid">
-                    <article class="benefit-card"><span class="benefit-icon"><i class="fa-solid fa-droplet"></i></span><span class="card-index">01 / MONITOR</span><h3>Tak perlu lagi menebak.</h3><p>Pantau kelembapan tanah, suhu, cahaya, kualitas udara, dan ketersediaan air dalam satu tampilan.</p><div class="mini-metrics"><span><i class="fa-solid fa-temperature-half"></i> Suhu</span><span><i class="fa-regular fa-sun"></i> Cahaya</span><span><i class="fa-solid fa-wind"></i> Udara</span></div></article>
-                    <article class="benefit-card"><span class="benefit-icon"><i class="fa-solid fa-sliders"></i></span><span class="card-index">02 / AUTOMATE</span><h3>Rutinitas yang lebih ringan.</h3><p>Atur ambang penyiraman dan kelembapan, lalu kelola pompa, mist maker, dan lampu dari dashboard.</p><div class="mini-rule"><span><i class="fa-solid fa-droplet"></i> Tanah kering</span><i class="fa-solid fa-arrow-right"></i><strong>Pompa aktif</strong></div></article>
-                    <article class="benefit-card"><span class="benefit-icon"><i class="fa-solid fa-chart-line"></i></span><span class="card-index">03 / UNDERSTAND</span><h3>Setiap perubahan, terlihat.</h3><p>Lihat tren sensor, periksa riwayat aktivitas, dan pahami kondisi kebun sebelum mengambil tindakan.</p><div class="mini-chart" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div></article>
-                </div>
-            </section>
-
-            <section id="product-preview" class="preview-section section-wrap">
-                <div class="section-heading"><div><span class="eyebrow">A CLEARER VIEW OF YOUR GARDEN</span><h2>Satu kebun. Satu kendali.</h2></div><span class="demo-label"><span class="tiny-dot"></span> Demo interaktif · data ilustrasi</span></div>
-                <div class="product-window">
-                    <aside class="preview-sidebar" aria-hidden="true"><span class="brand"><i class="fa-solid fa-leaf"></i> gardenist.</span><small>WORKSPACE</small><span class="preview-nav active"><i class="fa-solid fa-table-cells-large"></i> Ringkasan</span><span class="preview-nav"><i class="fa-solid fa-sliders"></i> Otomasi</span><span class="preview-nav"><i class="fa-solid fa-clock-rotate-left"></i> Aktivitas</span><span class="preview-nav"><i class="fa-solid fa-microchip"></i> Perangkat</span><div class="preview-sidebar-note"><i class="fa-solid fa-seedling"></i><p>A little care,<br>a greener tomorrow.</p></div></aside>
-                    <div class="preview-main"><div class="preview-top"><span>Workspace / <strong>Kebun rumah</strong></span><span class="preview-avatar">G</span></div><div class="preview-greeting"><div><small>KEBUN RUMAH</small><h3>Tumbuh baik, setiap hari <i class="fa-solid fa-seedling"></i></h3><p>Contoh bagaimana kondisi kebun Anda ditampilkan.</p></div><span class="preview-status"><span class="tiny-dot"></span> Mode demo</span></div>
-                        <div class="preview-metrics"><div><span><i class="fa-solid fa-droplet"></i> Kelembapan tanah</span><strong>58<small>%</small></strong><em>Dalam rentang ideal</em></div><div><span><i class="fa-solid fa-temperature-half"></i> Suhu lingkungan</span><strong>27<small>°C</small></strong><em>Nyaman untuk tanaman</em></div><div><span><i class="fa-regular fa-sun"></i> Intensitas cahaya</span><strong>1.240<small>lx</small></strong><em>Cahaya mencukupi</em></div></div>
-                        <div class="preview-bottom"><div class="preview-chart"><div class="preview-chart-heading"><strong>Tren kelembapan tanah</strong><span>Ilustrasi 24 jam</span></div><div class="chart-drawing"><div class="chart-axis"><span>80%</span><span>60%</span><span>40%</span></div><svg viewBox="0 0 600 150" preserveAspectRatio="none" role="img" aria-label="Grafik ilustrasi kelembapan tanah"><defs><linearGradient id="chart-fill" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#3d8460" stop-opacity=".22"/><stop offset="1" stop-color="#3d8460" stop-opacity="0"/></linearGradient></defs><path d="M0 110 C30 110 35 70 65 78 S110 112 140 85 S190 25 220 50 S270 90 305 63 S350 90 380 60 S415 20 445 42 S490 70 525 38 S570 62 600 30 V150 H0Z" fill="url(#chart-fill)"/><path d="M0 110 C30 110 35 70 65 78 S110 112 140 85 S190 25 220 50 S270 90 305 63 S350 90 380 60 S415 20 445 42 S490 70 525 38 S570 62 600 30" fill="none" stroke="#347552" stroke-width="3"/></svg></div><div class="chart-times"><span>00:00</span><span>06:00</span><span>12:00</span><span>18:00</span><span>23:59</span></div></div><div class="preview-control"><span class="eyebrow">KONTROL CEPAT</span><div><span class="benefit-icon"><i class="fa-solid fa-shower"></i></span><strong>Pompa air</strong><button class="demo-toggle" type="button" role="switch" aria-checked="false" aria-label="Simulasikan pompa air" onclick="app.toggleDemoPump(this)"><span></span></button></div><p id="demo-pump-status" aria-live="polite">Nonaktif · coba tombol di atas</p><small>Simulasi tidak terhubung ke perangkat.</small></div></div>
+        <main id="main-content" tabindex="-1">
+            <section class="landing-shell landing-hero" id="beranda" aria-labelledby="landing-title">
+                <div class="landing-hero-copy">
+                    <h1 id="landing-title">Pantau kebun.<br>Siram saat perlu.</h1>
+                    <p>Ketahui kapan tanah mulai kering, kapan tangki perlu diisi, dan bagaimana penyiraman otomatis meresponsnya.</p>
+                    <div class="landing-actions">
+                        <a class="landing-button landing-button-primary" href="#simulator" data-landing-motion>
+                            Coba simulasi <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                        </a>
+                        <button class="landing-button landing-button-outline" type="button" onclick="app.showLoginModal()" data-landing-motion>
+                            Buka dashboard <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
                     </div>
-                </div><p class="preview-footnote"><i class="fa-solid fa-lock"></i> Masuk untuk melihat data dan mengontrol perangkat kebun Anda. <button class="text-button" onclick="app.showLoginModal()">Buka dashboard <i class="fa-solid fa-arrow-right"></i></button></p>
+                    <dl class="landing-hero-specs">
+                        <div><dt>Sensor</dt><dd>6</dd></div>
+                        <div><dt>Aktuator</dt><dd>4</dd></div>
+                        <div><dt>Pengendali</dt><dd>ESP32</dd></div>
+                    </dl>
+                </div>
+
+                <figure class="landing-scene" data-landing-garden>
+                    <div class="landing-scene-view">
+                        <img class="landing-scene-fallback" src="/garden-photo.jpg" width="1100" height="1579" alt="" fetchpriority="high">
+                        <canvas data-garden-canvas aria-hidden="true"></canvas>
+                        <button class="landing-button landing-button-outline landing-model-rotate" type="button" data-garden-rotate data-landing-motion aria-label="Putar model" title="Putar model" hidden>
+                            <i class="fa-solid fa-rotate-right" aria-hidden="true"></i><span>Putar model</span>
+                        </button>
+                    </div>
+                    <figcaption class="landing-scene-caption">
+                        <div class="landing-zone-buttons" role="group" aria-label="Pilih bagian model kebun">
+                            <button type="button" data-landing-zone="soil" data-landing-motion aria-pressed="true"><i class="fa-solid fa-droplet" aria-hidden="true"></i> Tanah</button>
+                            <button type="button" data-landing-zone="tank" data-landing-motion aria-pressed="false"><i class="fa-solid fa-water" aria-hidden="true"></i> Tangki</button>
+                            <button type="button" data-landing-zone="hum" data-landing-motion aria-pressed="false"><i class="fa-solid fa-cloud" aria-hidden="true"></i> Udara</button>
+                        </div>
+                        <p data-landing-zone-note aria-live="polite">Probe membaca kelembaban di sekitar akar.</p>
+                    </figcaption>
+                </figure>
             </section>
 
-            <section id="how-it-works" class="getting-started section-wrap"><div><span class="eyebrow">GROW AT YOUR OWN PACE</span><h2>Mulai dengan sederhana.</h2><p>Tiga langkah menuju kebun yang lebih terhubung.</p></div><ol class="steps-list"><li><span>01</span><div><h3>Masuk ke ruang kebun Anda</h3><p>Gunakan akun Google atau email yang sudah terdaftar.</p></div></li><li><span>02</span><div><h3>Periksa perangkat dan sensor</h3><p>Pastikan node ESP32 terhubung dan mengirimkan data.</p></div></li><li><span>03</span><div><h3>Pantau, atur, dan nikmati</h3><p>Lihat kondisi kebun dan sesuaikan otomasi dengan kebutuhan tanaman.</p></div></li></ol></section>
+            <section class="landing-band" id="simulator" aria-labelledby="simulator-title">
+                <div class="landing-shell">
+                    <div class="landing-section-head">
+                        <h2 id="simulator-title">Coba respons penyiraman</h2>
+                        <p>Geser kelembaban untuk melihat kapan pompa aktif. Semua perubahan di sini hanya berlaku di simulasi.</p>
+                    </div>
+                    <div class="landing-lab-grid">
+                        <section class="landing-panel landing-irrigation" aria-labelledby="irrigation-title">
+                            <h3 id="irrigation-title">Penyiraman otomatis</h3>
+                            <div class="landing-reading">
+                                <output id="demo-soil-val" for="demo-soil-slider" aria-live="off">58%</output>
+                                <span id="demo-soil-status" class="landing-soil-status" data-condition="ideal">Ideal</span>
+                            </div>
+                            <label class="landing-slider-label" for="demo-soil-slider">Kelembaban tanah</label>
+                            <div class="landing-range-control">
+                                <div class="landing-soil-track" aria-hidden="true"><span id="demo-soil-bar" data-condition="ideal"></span></div>
+                                <input type="range" id="demo-soil-slider" min="10" max="95" value="58">
+                            </div>
+                            <div class="landing-range-meta" aria-hidden="true"><span>10%</span><span>95%</span></div>
+                            <div class="landing-presets" role="group" aria-label="Coba kondisi tanah">
+                                <button type="button" data-soil-preset="24" data-landing-motion aria-pressed="false"><span>Kering</span></button>
+                                <button type="button" data-soil-preset="58" data-landing-motion aria-pressed="true"><span>Ideal</span></button>
+                                <button type="button" data-soil-preset="82" data-landing-motion aria-pressed="false"><span>Basah</span></button>
+                            </div>
+                            <div class="landing-pump-note">
+                                <i class="fa-solid fa-droplet" aria-hidden="true"></i>
+                                <div>
+                                    <strong id="demo-auto-pump-badge" data-active="false" role="status">Pompa siaga</strong>
+                                    <p>Pompa aktif saat kelembaban di bawah 40% pada simulasi ini.</p>
+                                </div>
+                            </div>
+                        </section>
+                        <section class="landing-panel landing-manual" aria-labelledby="manual-title">
+                            <h3 id="manual-title">Uji kontrol manual</h3>
+                            <ul class="landing-device-list">
+                                <li>
+                                    <span class="landing-device-icon"><i class="fa-solid fa-shower" aria-hidden="true"></i></span>
+                                    <div><strong>Pompa Air</strong><small>Menyiram area akar</small></div>
+                                    <button id="demo-toggle-pump" class="landing-switch" type="button" role="switch" aria-checked="false" aria-label="Pompa Air simulasi" data-demo-device="pump" data-landing-motion><span></span></button>
+                                </li>
+                                <li>
+                                    <span class="landing-device-icon"><i class="fa-solid fa-smog" aria-hidden="true"></i></span>
+                                    <div><strong>Mist Maker</strong><small>Menambah kelembaban udara</small></div>
+                                    <button id="demo-toggle-mist" class="landing-switch" type="button" role="switch" aria-checked="false" aria-label="Mist Maker simulasi" data-demo-device="mist" data-landing-motion><span></span></button>
+                                </li>
+                                <li>
+                                    <span class="landing-device-icon"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
+                                    <div><strong>Lampu UV</strong><small>Pencahayaan tambahan</small></div>
+                                    <button id="demo-toggle-uv" class="landing-switch" type="button" role="switch" aria-checked="false" aria-label="Lampu UV simulasi" data-demo-device="uv" data-landing-motion><span></span></button>
+                                </li>
+                                <li>
+                                    <span class="landing-device-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+                                    <div><strong>Alarm Buzzer</strong><small>Peringatan kondisi kritis</small></div>
+                                    <button id="demo-toggle-buzzer" class="landing-switch" type="button" role="switch" aria-checked="false" aria-label="Alarm Buzzer simulasi" data-demo-device="buzzer" data-landing-motion><span></span></button>
+                                </li>
+                            </ul>
+                            <p id="demo-pump-status" class="landing-manual-status" role="status">Keempat sakelar siap dicoba.</p>
+                        </section>
+                    </div>
+                </div>
+            </section>
 
-            <section class="closing-cta section-wrap"><div><span class="eyebrow">GOOD THINGS TAKE A LITTLE CARE</span><h2>Ruang tumbuh yang lebih baik,<br>dimulai dari sini.</h2></div><button class="btn btn-primary btn-large" onclick="app.showLoginModal()">Masuk ke Gardenist <i class="fa-solid fa-arrow-right"></i></button></section>
+            <section class="landing-shell landing-sensors" id="telemetry" aria-labelledby="telemetry-title">
+                <div class="landing-section-head">
+                    <h2 id="telemetry-title">Enam cara membaca kondisi kebun</h2>
+                    <p>Buka detail setiap sensor untuk mengetahui apa yang diukur dan bagaimana hasilnya dipakai.</p>
+                </div>
+                <div class="landing-sensor-list">
+                    <details class="landing-sensor">
+                        <summary data-landing-motion>
+                            <i class="fa-solid fa-droplet" aria-hidden="true"></i><strong>Kelembaban tanah</strong>
+                            <span class="landing-sensor-unit">%</span><i class="fa-solid fa-chevron-down landing-disclosure" aria-hidden="true"></i>
+                        </summary>
+                        <p>Probe kapasitif mengukur perubahan kadar air tanah. Pembacaan ini dipakai untuk memicu penyiraman otomatis.</p>
+                    </details>
+                    <details class="landing-sensor">
+                        <summary data-landing-motion>
+                            <i class="fa-solid fa-water" aria-hidden="true"></i><strong>Level air tangki</strong>
+                            <span class="landing-sensor-unit">%</span><i class="fa-solid fa-chevron-down landing-disclosure" aria-hidden="true"></i>
+                        </summary>
+                        <p>Sensor ultrasonik HC-SR04 mengukur ketinggian air reservoir sehingga pengelola tahu kapan tangki perlu diisi.</p>
+                    </details>
+                    <details class="landing-sensor">
+                        <summary data-landing-motion>
+                            <i class="fa-solid fa-temperature-half" aria-hidden="true"></i><strong>Suhu lingkungan</strong>
+                            <span class="landing-sensor-unit">°C</span><i class="fa-solid fa-chevron-down landing-disclosure" aria-hidden="true"></i>
+                        </summary>
+                        <p>DHT22 membaca suhu udara di sekitar tanaman. Grafik di dashboard membantu melihat perubahan suhu sepanjang sesi.</p>
+                    </details>
+                    <details class="landing-sensor">
+                        <summary data-landing-motion>
+                            <i class="fa-solid fa-cloud" aria-hidden="true"></i><strong>Kelembaban udara</strong>
+                            <span class="landing-sensor-unit">% RH</span><i class="fa-solid fa-chevron-down landing-disclosure" aria-hidden="true"></i>
+                        </summary>
+                        <p>DHT22 membaca kelembaban relatif udara. Pengaturan otomasi memakai pembacaan ini untuk mengendalikan Mist Maker.</p>
+                    </details>
+                    <details class="landing-sensor">
+                        <summary data-landing-motion>
+                            <i class="fa-solid fa-sun" aria-hidden="true"></i><strong>Intensitas cahaya</strong>
+                            <span class="landing-sensor-unit">Lx</span><i class="fa-solid fa-chevron-down landing-disclosure" aria-hidden="true"></i>
+                        </summary>
+                        <p>Sensor LDR membaca perubahan intensitas cahaya di area tumbuh.</p>
+                    </details>
+                    <details class="landing-sensor">
+                        <summary data-landing-motion>
+                            <i class="fa-solid fa-wind" aria-hidden="true"></i><strong>Kualitas udara</strong>
+                            <span class="landing-sensor-unit">PPM</span><i class="fa-solid fa-chevron-down landing-disclosure" aria-hidden="true"></i>
+                        </summary>
+                        <p>Sensor MQ-135 memberikan pembacaan indikatif atas perubahan kualitas udara. Dashboard menampilkan peringatan ketika pembacaan melewati ambang.</p>
+                    </details>
+                </div>
+            </section>
+
+            <section class="landing-shell landing-flow" id="architecture" aria-labelledby="architecture-title">
+                <div class="landing-section-head">
+                    <h2 id="architecture-title">Dari sensor ke dashboard</h2>
+                    <p>Ikuti perjalanan satu pembacaan dari kebun hingga tampil di layar Anda.</p>
+                </div>
+                <div class="landing-flow-diagram">
+                    <div class="landing-flow-rail" aria-hidden="true"><span data-flow-track></span></div>
+                    <ol class="landing-flow-list">
+                        <li class="landing-flow-step" data-flow-step>
+                            <div class="landing-flow-icon"><i class="fa-solid fa-microchip" aria-hidden="true"></i></div>
+                            <h3>ESP32 membaca sensor</h3>
+                            <p>Node kebun mengambil pembacaan dan menjalankan aturan lokal yang tersimpan di perangkat.</p>
+                        </li>
+                        <li class="landing-flow-step" data-flow-step>
+                            <div class="landing-flow-icon"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></div>
+                            <h3>Firebase menyinkronkan data</h3>
+                            <p>Pembacaan dan status aktuator diteruskan melalui Firebase Realtime Database saat node terhubung.</p>
+                        </li>
+                        <li class="landing-flow-step" data-flow-step>
+                            <div class="landing-flow-icon"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></div>
+                            <h3>Dashboard menampilkan tren</h3>
+                            <p>Lihat kondisi terakhir, bandingkan pembacaan, dan kelola aktuator dari satu layar.</p>
+                        </li>
+                    </ol>
+                </div>
+            </section>
+
+            <section class="landing-shell landing-close" aria-labelledby="landing-close-title">
+                <div>
+                    <h2 id="landing-close-title">Bagaimana kondisi kebun Anda?</h2>
+                    <p>Masuk untuk melihat pembacaan dari perangkat yang terhubung.</p>
+                </div>
+                <button class="landing-button landing-button-primary" type="button" onclick="app.showLoginModal()" data-landing-motion>
+                    Buka dashboard <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                </button>
+            </section>
         </main>
-        <footer class="site-footer"><a class="brand" href="#"><span class="brand-mark"><i class="fa-solid fa-leaf"></i></span> gardenist.</a><p>Thoughtfully connected. Naturally growing.</p><span>© 2026 Gardenist</span></footer>
+        <footer class="landing-shell landing-footer">
+            <a class="landing-brand" href="#beranda" aria-label="Gardenist kembali ke atas">
+                <span class="landing-brand-mark"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                <span>gardenist<span class="landing-brand-dot">.</span></span>
+            </a>
+            <p>Gardenist · Pemantauan kebun berbasis ESP32</p>
+            <a href="#beranda" class="landing-back">Kembali ke atas <i class="fa-solid fa-arrow-up" aria-hidden="true"></i></a>
+        </footer>
     </div>
 
-    <!-- Dashboard App -->
     <div id="dashboard-app" class="hidden">
-        <!-- Sidebar -->
         <aside id="sidebar" class="sidebar glass-panel">
             <div class="sidebar-header">
                 <div class="brand">
-                    <i class="fa-solid fa-leaf"></i> Gardenist
+                    <span class="brand-badge"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span>
+                    <span class="brand-text">gardenist<span class="brand-dot">.</span></span>
                 </div>
-                <button class="btn-icon" onclick="app.toggleSidebar(true)" aria-label="Sembunyikan sidebar">
-                    <i class="fa-solid fa-angles-left"></i>
+                <button id="sidebar-hide" class="btn-icon" type="button" onclick="app.toggleSidebar(true)" aria-label="Sembunyikan navigasi" aria-controls="sidebar">
+                    <i class="fa-solid fa-angles-left" aria-hidden="true"></i>
                 </button>
             </div>
-            <nav class="sidebar-nav">
-                <button id="nav-overview" class="nav-item is-active" onclick="app.navigate('overview')">
-                    <i class="fa-solid fa-table-cells-large"></i><span>Ringkasan Kebun</span>
+            <nav class="sidebar-nav" aria-label="Navigasi dashboard">
+                <button id="nav-overview" class="nav-item is-active" type="button" onclick="app.navigate('overview')">
+                    <i class="fa-solid fa-table-cells-large" aria-hidden="true"></i><span>Ringkasan Kebun</span>
                 </button>
-                <button id="nav-automation" class="nav-item" onclick="app.navigate('automation')">
-                    <i class="fa-solid fa-sliders"></i><span>Otomasi</span>
+                <button id="nav-automation" class="nav-item" type="button" onclick="app.navigate('automation')">
+                    <i class="fa-solid fa-sliders" aria-hidden="true"></i><span>Otomasi</span>
                 </button>
-                <button id="nav-logs" class="nav-item" onclick="app.navigate('logs')">
-                    <i class="fa-solid fa-clock-rotate-left"></i><span>Log & Alarm</span>
+                <button id="nav-logs" class="nav-item" type="button" onclick="app.navigate('logs')">
+                    <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i><span>Riwayat &amp; Alarm</span>
                 </button>
-                <button id="nav-devices" class="nav-item" onclick="app.navigate('devices')">
-                    <i class="fa-solid fa-microchip"></i><span>Perangkat Cerdas</span>
+                <button id="nav-devices" class="nav-item" type="button" onclick="app.navigate('devices')">
+                    <i class="fa-solid fa-microchip" aria-hidden="true"></i><span>Perangkat</span>
                 </button>
-                <button id="nav-eco" class="nav-item" onclick="app.navigate('eco')">
-                    <i class="fa-solid fa-leaf"></i><span>Eco-Score</span>
+                <button id="nav-eco" class="nav-item" type="button" onclick="app.navigate('eco')">
+                    <i class="fa-solid fa-leaf" aria-hidden="true"></i><span>Eco-Score</span>
                 </button>
             </nav>
             <div class="sidebar-footer">
-                <div class="status-indicator">
-                    <span class="status-dot active"></span>
-                    <span id="connection-status">Menghubungkan...</span>
+                <div class="status-indicator is-offline">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="connection-status">Menghubungkan…</span>
                 </div>
-                <button class="btn btn-secondary" onclick="app.toggleTheme()" style="width: 100%;">
-                    <i class="fa-solid fa-circle-half-stroke"></i> Ganti Tema
-                </button>
-                <button class="btn btn-secondary" style="color: var(--danger); border-color: var(--danger-light);" onclick="app.logout()">
-                    <i class="fa-solid fa-right-from-bracket"></i> Keluar
-                </button>
             </div>
         </aside>
 
-        <!-- Sidebar Overlay (Mobile) -->
-        <div id="sidebar-overlay" class="sidebar-overlay" onclick="app.toggleSidebar(true)"></div>
-
         <div id="dashboard-shell">
-            <!-- Topbar -->
             <header class="topbar glass-panel">
                 <div class="topbar-left">
-                    <button id="sidebar-reveal" class="btn-icon hidden-desktop" onclick="app.toggleSidebar(false)" aria-label="Tampilkan sidebar">
-                        <i class="fa-solid fa-bars"></i>
+                    <button id="sidebar-reveal" class="btn-icon hidden-desktop" type="button" onclick="app.toggleSidebar(false)" aria-label="Tampilkan navigasi" aria-controls="sidebar">
+                        <i class="fa-solid fa-bars" aria-hidden="true"></i>
                     </button>
                     <div class="topbar-title" id="dashboard-page-title">Ringkasan Kebun</div>
                 </div>
-                <div class="topbar-right"><span id="user-avatar" class="user-avatar" aria-label="Akun pengguna">G</span><span id="user-name" class="user-name"></span>
-                    <span id="last-updated" style="font-family: var(--font-mono); color: var(--text-muted); font-size: 0.875rem;">Menunggu data sensor</span>
-                    <button class="btn-icon" onclick="app.logout()" aria-label="Keluar">
-                        <i class="fa-solid fa-right-from-bracket"></i>
+                <div class="topbar-right">
+                    <div class="dashboard-account">
+                        <span id="user-avatar" class="user-avatar" aria-hidden="true">G</span>
+                        <span id="user-name" class="user-name"></span>
+                    </div>
+                    <button class="btn-icon dashboard-theme" type="button" onclick="app.toggleTheme()" aria-label="Mode gelap" aria-pressed="false" title="Ganti tema">
+                        <i class="fa-solid fa-circle-half-stroke" aria-hidden="true"></i>
+                    </button>
+                    <button class="btn-icon dashboard-logout" type="button" onclick="app.logout()" aria-label="Keluar" title="Keluar">
+                        <i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i>
                     </button>
                 </div>
+                <span class="dashboard-scroll-progress" aria-hidden="true"></span>
             </header>
 
-            <main class="dashboard-content">
-                <!-- Overview View -->
-                <section id="view-overview" class="view-space">
-                    <!-- 1. Garden Glance Hero Card -->
-                    <div class="glass-panel garden-glance-hero">
-                        <div class="hero-header-row">
-                            <div class="hero-greeting">
-                                <span class="hero-badge"><i class="fa-solid fa-leaf"></i> Smart Eco-System</span>
-                                <h1 class="hero-heading" id="hero-greeting-text">Kondisi Kebun Hari Ini</h1>
-                                <p class="hero-subheading">Pantau kondisi tanaman dan kelola kebun Anda dari sini.</p>
+            <main class="dashboard-content" aria-label="Konten dashboard">
+                <section id="view-overview" class="view-space" aria-labelledby="hero-greeting-text">
+                    <div class="garden-brief">
+                        <div class="garden-brief-content">
+                            <h1 id="hero-greeting-text" tabindex="-1">Kondisi kebun</h1>
+                            <div class="garden-brief-status">
+                                <div class="garden-connection" role="status">
+                                    <span class="garden-connection-dot" aria-hidden="true"></span>
+                                    <span id="hero-node-status">Menunggu sambungan ESP32</span>
+                                </div>
+                                <p id="last-updated" class="dashboard-timestamp">Menunggu pembacaan sensor</p>
                             </div>
-                            <div class="hero-live-badge">
-                                <span class="pulse-ring"></span>
-                                <span class="pulse-dot"></span>
-                                <span id="hero-node-status">Menunggu data</span>
-                            </div>
+                            <button class="garden-jump" type="button" onclick="app.jumpToDashboardSection('actuator-title')">
+                                Kontrol aktuator <i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+                            </button>
                         </div>
-
-                        <!-- Notifikasi Peringatan Cuaca Terintegrasi -->
-                        <div id="weather-alert" class="hidden weather-alert-banner">
-                            <div class="weather-alert-icon"><i class="fa-solid fa-cloud-showers-heavy"></i></div>
-                            <div class="weather-alert-text">
-                                <strong>Prediksi Cuaca:</strong> Hujan diperkirakan turun di lokasi kebun. Otomasi siram ditangguhkan untuk efisiensi air.
-                            </div>
-                        </div>
-
-                        <!-- 4 Quick Status Chips -->
-                        <div class="hero-status-chips">
-                            <div class="status-chip">
-                                <div class="status-chip-icon tone-good-bg"><i class="fa-solid fa-heart-pulse"></i></div>
-                                <div class="status-chip-info">
-                                    <span class="status-chip-label">Kesehatan</span>
-                                    <strong id="summary-health" class="status-chip-value">--</strong>
-                                    <small id="summary-health-note" class="status-chip-sub">Menunggu data sensor</small>
-                                </div>
-                            </div>
-                            <div class="status-chip">
-                                <div class="status-chip-icon tone-info-bg"><i class="fa-solid fa-power-off"></i></div>
-                                <div class="status-chip-info">
-                                    <span class="status-chip-label">Aktuator</span>
-                                    <strong id="summary-devices" class="status-chip-value">0/4</strong>
-                                    <small id="summary-devices-note" class="status-chip-sub">Belum ada aktif</small>
-                                </div>
-                            </div>
-                            <div class="status-chip">
-                                <div class="status-chip-icon tone-warning-bg"><i class="fa-solid fa-triangle-exclamation"></i></div>
-                                <div class="status-chip-info">
-                                    <span class="status-chip-label">Alarm/Isu</span>
-                                    <strong id="summary-alerts" class="status-chip-value">0 isu</strong>
-                                    <small id="summary-alerts-note" class="status-chip-sub">Kondisi aman</small>
-                                </div>
-                            </div>
-                            <div class="status-chip">
-                                <div class="status-chip-icon tone-good-bg"><i class="fa-solid fa-robot"></i></div>
-                                <div class="status-chip-info">
-                                    <span class="status-chip-label">Otomasi</span>
-                                    <strong id="summary-automation" class="status-chip-value">0/2</strong>
-                                    <small id="summary-automation-note" class="status-chip-sub">Aturan nonaktif</small>
-                                </div>
-                            </div>
-                        </div>
+                        <figure class="garden-model" data-dashboard-garden>
+                            <img class="garden-model-fallback" src="/garden-photo.jpg" alt="" width="1100" height="1579">
+                            <canvas data-garden-canvas aria-hidden="true"></canvas>
+                            <figcaption>Model kebun</figcaption>
+                            <button class="garden-model-rotate" type="button" data-garden-rotate aria-label="Putar model" title="Putar model" hidden>
+                                <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+                                <span>Putar model</span>
+                            </button>
+                        </figure>
                     </div>
 
-                    <!-- 2. Quick Action Controls (2x2 Tactile Cards Grid) -->
-                    <div class="quick-action-section">
-                        <div class="section-title-row">
-                            <h2 class="section-title">
-                                <i class="fa-solid fa-bolt text-emerald"></i> Kontrol Cepat Aktuator
-                            </h2>
-                            <span class="section-hint"><i class="fa-solid fa-fingerprint"></i> Kelola perangkat kebun Anda</span>
-                        </div>
-                        <div class="quick-action-grid">
-                            <!-- Pompa Air -->
-                            <div class="glass-panel quick-action-card" id="card-action-pump">
-                                <div class="action-card-top">
-                                    <div class="action-card-icon icon-pump"><i class="fa-solid fa-shower"></i></div>
-                                    <div class="action-card-meta">
-                                        <span class="action-card-name">Pompa Air</span>
-                                        <small id="status-pump" class="device-status">...</small>
-                                    </div>
-                                    <label class="switch">
-                                        <input type="checkbox" id="toggle-pump" aria-label="Aktifkan pompa air" onchange="app.toggleDevice('pump', this.checked)">
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <div class="action-card-footer">
-                                    <span class="action-mode-tag"><i class="fa-solid fa-droplet"></i> Irigasi Tanah</span>
-                                    <span class="action-state-indicator" id="state-ind-pump">OFF</span>
-                                </div>
-                            </div>
-
-                            <!-- Mist Maker -->
-                            <div class="glass-panel quick-action-card" id="card-action-mist">
-                                <div class="action-card-top">
-                                    <div class="action-card-icon icon-mist"><i class="fa-solid fa-smog"></i></div>
-                                    <div class="action-card-meta">
-                                        <span class="action-card-name">Mist Maker</span>
-                                        <small id="status-mist" class="device-status">...</small>
-                                    </div>
-                                    <label class="switch">
-                                        <input type="checkbox" id="toggle-mist" aria-label="Aktifkan mist maker" onchange="app.toggleDevice('mist', this.checked)">
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <div class="action-card-footer">
-                                    <span class="action-mode-tag"><i class="fa-solid fa-cloud"></i> Kelembapan Udara</span>
-                                    <span class="action-state-indicator" id="state-ind-mist">OFF</span>
-                                </div>
-                            </div>
-
-                            <!-- Lampu UV -->
-                            <div class="glass-panel quick-action-card" id="card-action-uv">
-                                <div class="action-card-top">
-                                    <div class="action-card-icon icon-uv"><i class="fa-solid fa-lightbulb"></i></div>
-                                    <div class="action-card-meta">
-                                        <span class="action-card-name">Lampu UV</span>
-                                        <small id="status-uv" class="device-status">...</small>
-                                    </div>
-                                    <label class="switch">
-                                        <input type="checkbox" id="toggle-uv" aria-label="Aktifkan lampu UV" onchange="app.toggleDevice('uv', this.checked)">
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <div class="action-card-footer">
-                                    <span class="action-mode-tag"><i class="fa-solid fa-sun"></i> Fotosintesis</span>
-                                    <span class="action-state-indicator" id="state-ind-uv">OFF</span>
-                                </div>
-                            </div>
-
-                            <!-- Buzzer Alarm -->
-                            <div class="glass-panel quick-action-card" id="card-action-buzzer">
-                                <div class="action-card-top">
-                                    <div class="action-card-icon icon-buzzer"><i class="fa-solid fa-bell"></i></div>
-                                    <div class="action-card-meta">
-                                        <span class="action-card-name">Alarm Buzzer</span>
-                                        <small id="status-buzzer" class="device-status">...</small>
-                                    </div>
-                                    <label class="switch">
-                                        <input type="checkbox" id="toggle-buzzer" aria-label="Aktifkan buzzer" onchange="app.toggleDevice('buzzer', this.checked)">
-                                        <span></span>
-                                    </label>
-                                </div>
-                                <div class="action-card-footer">
-                                    <span class="action-mode-tag"><i class="fa-solid fa-volume-high"></i> Peringatan Kritis</span>
-                                    <span class="action-state-indicator" id="state-ind-buzzer">OFF</span>
-                                </div>
-                            </div>
-                        </div>
+                    <div id="weather-alert" class="hidden weather-alert-banner" role="status">
+                        <i class="fa-solid fa-cloud-showers-heavy" aria-hidden="true"></i>
+                        <p>Hujan diperkirakan turun. Penyiraman otomatis ditangguhkan.</p>
                     </div>
 
-                    <!-- 3. Horizontal Swipe Carousel (6 Sensor Metrics) -->
-                    <div class="sensor-carousel-section">
-                        <div class="section-title-row">
-                            <div class="title-with-badge">
-                                <h2 class="section-title">
-                                    <i class="fa-solid fa-seedling text-emerald"></i> Telemetri Sensor
-                                </h2>
-                                <span id="sensor-live-dot" class="live-pill">
-                                    <span class="live-dot-ping"></span> Offline
-                                </span>
-                            </div>
-                            <span class="section-hint"><i class="fa-solid fa-arrows-left-right"></i> Geser &amp; tap kartu</span>
+                    <dl class="garden-summary">
+                        <div class="garden-summary-condition">
+                            <dt>Kondisi sensor</dt>
+                            <dd><strong id="summary-health">Menunggu data</strong><small id="summary-health-note">Pembacaan akan muncul saat ESP32 terhubung.</small></dd>
                         </div>
-
-                        <div class="sensor-carousel-track" id="sensor-carousel">
-                            <!-- 1: Kelembaban Tanah -->
-                            <div class="glass-panel sensor-carousel-card is-selected" id="carousel-card-soil" onclick="app.switchMasterChart('soil')">
-                                <div class="carousel-card-header">
-                                    <div class="sensor-mini-icon bg-emerald-light text-emerald"><i class="fa-solid fa-droplet"></i></div>
-                                    <span class="sensor-card-tag">Tanah</span>
-                                </div>
-                                <div class="sensor-card-body">
-                                    <div class="sensor-reading">
-                                        <strong id="val-soil" class="reading-number">--%</strong>
-                                        <span class="reading-unit">Kelembaban</span>
-                                    </div>
-                                    <span id="soil-msg" class="metric-status tone-muted">--</span>
-                                </div>
-                                <div class="mini-progress-track">
-                                    <div id="bar-fill-soil" class="mini-progress-fill bg-emerald" style="width:0%;"></div>
-                                </div>
-                            </div>
-
-                            <!-- 2: Suhu Lingkungan -->
-                            <div class="glass-panel sensor-carousel-card" id="carousel-card-temp" onclick="app.switchMasterChart('temp')">
-                                <div class="carousel-card-header">
-                                    <div class="sensor-mini-icon bg-orange-light text-orange"><i class="fa-solid fa-temperature-half"></i></div>
-                                    <span class="sensor-card-tag">Suhu</span>
-                                </div>
-                                <div class="sensor-card-body">
-                                    <div class="sensor-reading">
-                                        <strong id="val-temp" class="reading-number">--°C</strong>
-                                        <span class="reading-unit">Suhu Udara</span>
-                                    </div>
-                                    <span id="temp-msg" class="metric-status tone-muted">--</span>
-                                </div>
-                                <div class="mini-progress-track">
-                                    <div id="bar-fill-temp" class="mini-progress-fill bg-orange" style="width:0%;"></div>
-                                </div>
-                            </div>
-
-                            <!-- 3: Kelembapan Udara -->
-                            <div class="glass-panel sensor-carousel-card" id="carousel-card-hum" onclick="app.switchMasterChart('hum')">
-                                <div class="carousel-card-header">
-                                    <div class="sensor-mini-icon bg-blue-light text-blue"><i class="fa-solid fa-cloud-rain"></i></div>
-                                    <span class="sensor-card-tag">Udara</span>
-                                </div>
-                                <div class="sensor-card-body">
-                                    <div class="sensor-reading">
-                                        <strong id="val-hum" class="reading-number">--%</strong>
-                                        <span class="reading-unit">Relatif (RH)</span>
-                                    </div>
-                                    <span id="hum-msg" class="metric-status tone-muted">--</span>
-                                </div>
-                                <div class="mini-progress-track">
-                                    <div id="bar-fill-hum" class="mini-progress-fill bg-blue" style="width:0%;"></div>
-                                </div>
-                            </div>
-
-                            <!-- 4: Intensitas Cahaya -->
-                            <div class="glass-panel sensor-carousel-card" id="carousel-card-light" onclick="app.switchMasterChart('light')">
-                                <div class="carousel-card-header">
-                                    <div class="sensor-mini-icon bg-yellow-light text-yellow"><i class="fa-solid fa-sun"></i></div>
-                                    <span class="sensor-card-tag">Cahaya</span>
-                                </div>
-                                <div class="sensor-card-body">
-                                    <div class="sensor-reading">
-                                        <strong id="val-light" class="reading-number">-- Lx</strong>
-                                        <span class="reading-unit">Iluminasi</span>
-                                    </div>
-                                    <span id="light-msg" class="metric-status tone-muted">--</span>
-                                </div>
-                                <div class="mini-progress-track">
-                                    <div id="bar-fill-light" class="mini-progress-fill bg-yellow" style="width:0%;"></div>
-                                </div>
-                            </div>
-
-                            <!-- 5: Kualitas Udara MQ-135 -->
-                            <div class="glass-panel sensor-carousel-card" id="carousel-card-mq135" onclick="app.switchMasterChart('mq135')">
-                                <div class="carousel-card-header">
-                                    <div class="sensor-mini-icon bg-red-light text-red"><i class="fa-solid fa-wind"></i></div>
-                                    <span class="sensor-card-tag">Gas/MQ135</span>
-                                </div>
-                                <div class="sensor-card-body">
-                                    <div class="sensor-reading">
-                                        <strong id="val-mq135" class="reading-number">-- PPM</strong>
-                                        <span class="reading-unit">Konsentrasi</span>
-                                    </div>
-                                    <span id="mq135-msg" class="metric-status tone-muted">--</span>
-                                </div>
-                                <div class="mini-progress-track">
-                                    <div id="bar-fill-mq135" class="mini-progress-fill bg-red" style="width:0%;"></div>
-                                </div>
-                            </div>
-
-                            <!-- 6: Level Air Tangki -->
-                            <div class="glass-panel sensor-carousel-card" id="carousel-card-tank" onclick="app.switchMasterChart('tank')">
-                                <div class="carousel-card-header">
-                                    <div class="sensor-mini-icon bg-indigo-light text-indigo"><i class="fa-solid fa-water"></i></div>
-                                    <span class="sensor-card-tag">Tangki Air</span>
-                                </div>
-                                <div class="sensor-card-body">
-                                    <div class="sensor-reading">
-                                        <strong id="val-tank" class="reading-number">--%</strong>
-                                        <span class="reading-unit">Kapasitas</span>
-                                    </div>
-                                    <span id="tank-msg" class="metric-status tone-muted">--</span>
-                                </div>
-                                <div class="mini-progress-track">
-                                    <div id="bar-fill-tank" class="mini-progress-fill bg-indigo" style="width:0%;"></div>
-                                </div>
-                            </div>
+                        <div>
+                            <dt>Peringatan sensor</dt>
+                            <dd><strong id="summary-alerts">—</strong><small id="summary-alerts-note">Diperiksa setelah data diterima</small></dd>
                         </div>
-                    </div>
+                        <div>
+                            <dt>Aktuator aktif</dt>
+                            <dd><strong id="summary-devices">—</strong><small id="summary-devices-note">Menunggu status perangkat</small></dd>
+                        </div>
+                        <div>
+                            <dt>Aturan otomatis</dt>
+                            <dd><strong id="summary-automation">—</strong><small id="summary-automation-note">Menunggu pengaturan</small></dd>
+                        </div>
+                    </dl>
 
-                    <!-- 4. Unified Master Chart Section -->
-                    <div class="glass-panel master-chart-panel" id="unified-chart-section">
-                        <div class="master-chart-header">
-                            <div class="master-chart-title-wrap">
-                                <h2>
-                                    <i class="fa-solid fa-chart-area text-emerald"></i>
-                                    <span id="pinned-chart-title">Tren Kelembaban Tanah</span>
-                                </h2>
-                                <span class="chart-subtitle">Telemetri real-time otomatis tersinkron</span>
+                    <div class="garden-workbench">
+                        <section class="garden-sensors" aria-labelledby="sensor-title">
+                            <div class="garden-section-heading">
+                                <h2 id="sensor-title">Pembacaan sensor</h2>
+                                <p>Pilih sensor untuk melihat trennya.</p>
                             </div>
-                            <div class="chart-time-filters">
-                                <button class="time-filter-btn is-active" onclick="app.setTimeFilter('realtime', this)">Realtime</button>
-                                <button class="time-filter-btn" onclick="app.setTimeFilter('6h', this)">6 Jam</button>
-                                <button class="time-filter-btn" onclick="app.setTimeFilter('24h', this)">24 Jam</button>
+                            <div class="garden-sensor-grid" id="sensor-carousel" role="group" aria-label="Pilih sensor untuk grafik">
+                                <button class="garden-sensor sensor-carousel-card is-selected" id="carousel-card-soil" type="button" data-sensor="soil"
+                                    aria-pressed="true" aria-controls="unified-chart-section" onclick="app.selectDashboardSensor('soil')">
+                                    <span class="garden-sensor-name"><i class="fa-solid fa-droplet" aria-hidden="true"></i>Kelembaban Tanah</span>
+                                    <strong id="val-soil" class="garden-sensor-reading">—</strong>
+                                    <span id="soil-msg" class="metric-status tone-muted">Menunggu data</span>
+                                </button>
+                                <button class="garden-sensor sensor-carousel-card" id="carousel-card-tank" type="button" data-sensor="tank"
+                                    aria-pressed="false" aria-controls="unified-chart-section" onclick="app.selectDashboardSensor('tank')">
+                                    <span class="garden-sensor-name"><i class="fa-solid fa-water" aria-hidden="true"></i>Level Air Tangki</span>
+                                    <strong id="val-tank" class="garden-sensor-reading">—</strong>
+                                    <span id="tank-msg" class="metric-status tone-muted">Menunggu data</span>
+                                </button>
+                                <button class="garden-sensor sensor-carousel-card" id="carousel-card-temp" type="button" data-sensor="temp"
+                                    aria-pressed="false" aria-controls="unified-chart-section" onclick="app.selectDashboardSensor('temp')">
+                                    <span class="garden-sensor-name"><i class="fa-solid fa-temperature-half" aria-hidden="true"></i>Suhu Lingkungan</span>
+                                    <strong id="val-temp" class="garden-sensor-reading">—</strong>
+                                    <span id="temp-msg" class="metric-status tone-muted">Menunggu data</span>
+                                </button>
+                                <button class="garden-sensor sensor-carousel-card" id="carousel-card-hum" type="button" data-sensor="hum"
+                                    aria-pressed="false" aria-controls="unified-chart-section" onclick="app.selectDashboardSensor('hum')">
+                                    <span class="garden-sensor-name"><i class="fa-solid fa-cloud" aria-hidden="true"></i>Kelembaban Udara</span>
+                                    <strong id="val-hum" class="garden-sensor-reading">—</strong>
+                                    <span id="hum-msg" class="metric-status tone-muted">Menunggu data</span>
+                                </button>
+                                <button class="garden-sensor sensor-carousel-card" id="carousel-card-light" type="button" data-sensor="light"
+                                    aria-pressed="false" aria-controls="unified-chart-section" onclick="app.selectDashboardSensor('light')">
+                                    <span class="garden-sensor-name"><i class="fa-solid fa-sun" aria-hidden="true"></i>Intensitas Cahaya</span>
+                                    <strong id="val-light" class="garden-sensor-reading">—</strong>
+                                    <span id="light-msg" class="metric-status tone-muted">Menunggu data</span>
+                                </button>
+                                <button class="garden-sensor sensor-carousel-card" id="carousel-card-mq135" type="button" data-sensor="mq135"
+                                    aria-pressed="false" aria-controls="unified-chart-section" onclick="app.selectDashboardSensor('mq135')">
+                                    <span class="garden-sensor-name"><i class="fa-solid fa-wind" aria-hidden="true"></i>Kualitas Udara</span>
+                                    <strong id="val-mq135" class="garden-sensor-reading">—</strong>
+                                    <span id="mq135-msg" class="metric-status tone-muted">Menunggu data</span>
+                                </button>
                             </div>
-                        </div>
+                        </section>
 
-                        <!-- Sensor Selector Pills -->
-                        <div class="chart-selector-pills" id="chart-selector-pills">
-                            <button class="chart-pill is-active" data-sensor="soil" onclick="app.switchMasterChart('soil')">
-                                <i class="fa-solid fa-droplet"></i> Tanah
-                            </button>
-                            <button class="chart-pill" data-sensor="temp" onclick="app.switchMasterChart('temp')">
-                                <i class="fa-solid fa-temperature-half"></i> Suhu
-                            </button>
-                            <button class="chart-pill" data-sensor="hum" onclick="app.switchMasterChart('hum')">
-                                <i class="fa-solid fa-cloud-rain"></i> Udara
-                            </button>
-                            <button class="chart-pill" data-sensor="light" onclick="app.switchMasterChart('light')">
-                                <i class="fa-solid fa-sun"></i> Cahaya
-                            </button>
-                            <button class="chart-pill" data-sensor="mq135" onclick="app.switchMasterChart('mq135')">
-                                <i class="fa-solid fa-wind"></i> Gas PPM
-                            </button>
-                            <button class="chart-pill" data-sensor="tank" onclick="app.switchMasterChart('tank')">
-                                <i class="fa-solid fa-water"></i> Tangki
-                            </button>
-                        </div>
+                        <section class="garden-trend" id="unified-chart-section" aria-labelledby="pinned-chart-title">
+                            <div class="garden-trend-marker" aria-hidden="true"></div>
+                            <div class="garden-trend-header">
+                                <div>
+                                    <h2 id="pinned-chart-title" tabindex="-1">Tren Kelembaban Tanah</h2>
+                                    <p>Pembacaan selama dashboard terbuka.</p>
+                                </div>
+                                <div class="garden-chart-filters" role="group" aria-label="Jumlah pembacaan pada grafik">
+                                    <button class="time-filter-btn" type="button" data-range="10" aria-pressed="false" onclick="app.setTimeFilter(10)">10 terbaru</button>
+                                    <button class="time-filter-btn is-active" type="button" data-range="30" aria-pressed="true" onclick="app.setTimeFilter(30)">30 terbaru</button>
+                                </div>
+                            </div>
+                            <div class="master-chart-canvas-wrap garden-chart-frame">
+                                <canvas id="pinnedChart" role="img" hidden></canvas>
+                                <div id="chart-empty" class="garden-chart-empty">
+                                    <i class="fa-solid fa-chart-line" aria-hidden="true"></i>
+                                    <p>Grafik menunggu pembacaan sensor. Pastikan ESP32 terhubung.</p>
+                                </div>
+                            </div>
+                        </section>
 
-                        <!-- Canvas Grafik Utama -->
-                        <div class="master-chart-canvas-wrap">
-                            <canvas id="pinnedChart"></canvas>
-                        </div>
-
-                        <!-- Pinned chart dummy section for compatibility -->
-                        <div id="pinned-chart-section" class="hidden"></div>
-                    </div>
-
-                    <!-- Hidden individual small charts for Chart.js instance preservation -->
-                    <div style="display: none;" aria-hidden="true">
-                        <div id="card-soil"><canvas id="soilChart"></canvas></div>
-                        <div id="card-hum"><canvas id="humChart"></canvas></div>
-                        <div id="card-temp"><canvas id="tempChart"></canvas></div>
-                        <div id="card-light"><canvas id="lightChart"></canvas></div>
-                        <div id="card-mq135"><canvas id="mq135Chart"></canvas></div>
-                        <div id="card-tank"><canvas id="tankChart"></canvas></div>
+                        <section class="garden-actuators" aria-labelledby="actuator-title">
+                            <div class="garden-section-heading">
+                                <h2 id="actuator-title" tabindex="-1">Kontrol aktuator</h2>
+                                <p>Nyalakan atau matikan perangkat secara manual.</p>
+                            </div>
+                            <ul class="garden-actuator-list">
+                                <li class="garden-actuator" id="card-action-pump">
+                                    <span class="garden-actuator-icon"><i class="fa-solid fa-shower" aria-hidden="true"></i></span>
+                                    <div class="garden-actuator-detail">
+                                        <label for="toggle-pump">Pompa Air</label>
+                                        <span id="status-pump" class="device-status">Menunggu status</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input id="toggle-pump" type="checkbox" role="switch" aria-describedby="status-pump" onchange="app.toggleDevice('pump', this.checked)" disabled>
+                                        <span aria-hidden="true"></span>
+                                    </label>
+                                </li>
+                                <li class="garden-actuator" id="card-action-mist">
+                                    <span class="garden-actuator-icon"><i class="fa-solid fa-smog" aria-hidden="true"></i></span>
+                                    <div class="garden-actuator-detail">
+                                        <label for="toggle-mist">Mist Maker</label>
+                                        <span id="status-mist" class="device-status">Menunggu status</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input id="toggle-mist" type="checkbox" role="switch" aria-describedby="status-mist" onchange="app.toggleDevice('mist', this.checked)" disabled>
+                                        <span aria-hidden="true"></span>
+                                    </label>
+                                </li>
+                                <li class="garden-actuator" id="card-action-uv">
+                                    <span class="garden-actuator-icon"><i class="fa-solid fa-lightbulb" aria-hidden="true"></i></span>
+                                    <div class="garden-actuator-detail">
+                                        <label for="toggle-uv">Lampu UV</label>
+                                        <span id="status-uv" class="device-status">Menunggu status</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input id="toggle-uv" type="checkbox" role="switch" aria-describedby="status-uv" onchange="app.toggleDevice('uv', this.checked)" disabled>
+                                        <span aria-hidden="true"></span>
+                                    </label>
+                                </li>
+                                <li class="garden-actuator" id="card-action-buzzer">
+                                    <span class="garden-actuator-icon"><i class="fa-solid fa-bell" aria-hidden="true"></i></span>
+                                    <div class="garden-actuator-detail">
+                                        <label for="toggle-buzzer">Alarm Buzzer</label>
+                                        <span id="status-buzzer" class="device-status">Menunggu status</span>
+                                    </div>
+                                    <label class="switch">
+                                        <input id="toggle-buzzer" type="checkbox" role="switch" aria-describedby="status-buzzer" onchange="app.toggleDevice('buzzer', this.checked)" disabled>
+                                        <span aria-hidden="true"></span>
+                                    </label>
+                                </li>
+                            </ul>
+                            <p id="actuator-availability" class="garden-actuator-feedback">Kontrol tersedia setelah status perangkat diterima.</p>
+                            <p id="actuator-feedback" class="garden-actuator-feedback" role="status"></p>
+                        </section>
                     </div>
                 </section>
 
-
                 <!-- Automation View -->
-                <section id="view-automation" class="view-space hidden">
+                <section id="view-automation" class="view-space hidden" aria-labelledby="title-automation">
                     <div style="margin-bottom: 2rem;">
-                        <h2 style="font-size: 1.5rem; font-family: var(--font-heading);">Pengaturan Otomasi</h2>
+                        <h2 id="title-automation" tabindex="-1" style="font-size: 1.5rem; font-family: var(--font-heading);">Pengaturan Otomasi</h2>
                         <p style="color: var(--text-secondary);">Atur batas sensor yang memicu perangkat secara otomatis.</p>
                     </div>
                     <div class="metric-grid">
                         <div class="glass-panel metric-card">
                             <div class="panel-header">
                                 <h2><i class="fa-solid fa-droplet" style="color: var(--info);"></i> Auto Siram</h2>
-                                <label class="switch"><input type="checkbox" id="auto-pump-enable"><span></span></label>
+                                <label class="switch"><input type="checkbox" id="auto-pump-enable" aria-label="Auto Siram"><span></span></label>
                             </div>
                             
                             <!-- Pilih Tanaman -->
                             <div style="margin-top: 1rem;">
                                 <label style="font-size: 0.85rem; color: var(--text-secondary);">Profil Tanaman Ideal</label>
-                                <select id="plant-profile-select" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); margin-top: 0.25rem;" onchange="app.applyPlantProfile()">
+                                <select id="plant-profile-select" aria-label="Profil tanaman" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary); margin-top: 0.25rem;" onchange="app.applyPlantProfile()">
                                     <option value="custom">Kustomisasi Manual</option>
                                     <option value="kaktus">Kaktus / Sukulen (Kering, 20%)</option>
                                     <option value="anggrek">Anggrek (Sedang, 40%)</option>
@@ -510,15 +521,15 @@
                                 <span>Batas tanah kering</span>
                                 <strong id="lbl-soil-thresh">30%</strong>
                             </div>
-                            <input id="input-soil-thresh" class="range-input" type="range" min="0" max="100" value="30">
+                            <input id="input-soil-thresh" aria-label="Batas tanah kering" class="range-input" type="range" min="0" max="100" value="30">
                             
                             <!-- Jadwal Jam Penyiraman (RTC) -->
                             <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-color);">
                                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
                                     <label style="font-size: 0.85rem; color: var(--text-secondary);"><i class="fa-regular fa-clock"></i> Jadwal Siram Harian</label>
-                                    <label class="switch"><input type="checkbox" id="schedule-pump-enable"><span></span></label>
+                                    <label class="switch"><input type="checkbox" id="schedule-pump-enable" aria-label="Jadwal siram harian"><span></span></label>
                                 </div>
-                                <input type="time" id="schedule-pump-time" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);">
+                                <input type="time" id="schedule-pump-time" aria-label="Jam penyiraman" style="width: 100%; padding: 0.5rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);">
                             </div>
 
                             <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;" onclick="app.saveAutomation('pump')">Simpan Pengaturan Siram</button>
@@ -526,23 +537,23 @@
                         <div class="glass-panel metric-card">
                             <div class="panel-header">
                                 <h2><i class="fa-solid fa-smog" style="color: #06b6d4;"></i> Auto Mist</h2>
-                                <label class="switch"><input type="checkbox" id="auto-mist-enable"><span></span></label>
+                                <label class="switch"><input type="checkbox" id="auto-mist-enable" aria-label="Auto Mist"><span></span></label>
                             </div>
                             <div style="display: flex; justify-content: space-between; margin-top: 1rem;">
                                 <span>Batas udara kering</span>
                                 <strong id="lbl-hum-thresh">50%</strong>
                             </div>
-                            <input id="input-hum-thresh" class="range-input" type="range" min="20" max="90" value="50">
+                            <input id="input-hum-thresh" aria-label="Batas udara kering" class="range-input" type="range" min="20" max="90" value="50">
                             <button class="btn btn-primary" style="margin-top: 2rem; width: 100%;" onclick="app.saveAutomation('mist')">Simpan Pengaturan Mist</button>
                         </div>
                     </div>
                 </section>
 
                 <!-- Logs View -->
-                <section id="view-logs" class="view-space hidden">
+                <section id="view-logs" class="view-space hidden" aria-labelledby="title-logs">
                     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
                         <div>
-                            <h2 style="font-size: 1.5rem; font-family: var(--font-heading);">Riwayat & Alarm</h2>
+                            <h2 id="title-logs" tabindex="-1" style="font-size: 1.5rem; font-family: var(--font-heading);">Riwayat & Alarm</h2>
                             <p style="color: var(--text-secondary);">Aktivitas sistem, otomasi, dan error.</p>
                         </div>
                         <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
@@ -577,7 +588,7 @@
                             <table>
                                 <thead>
                                     <tr>
-                                        <th><button class="btn-icon" style="padding: 0; font-weight: inherit;" onclick="app.sortLogs('timestamp')">Waktu <span id="sort-timestamp">↓</span></button></th>
+                                        <th><button class="btn-icon" style="padding: 0; font-weight: inherit;" onclick="app.sortLogs('timestamp')">Waktu <span id="sort-timestamp">&darr;</span></button></th>
                                         <th><button class="btn-icon" style="padding: 0; font-weight: inherit;" onclick="app.sortLogs('type')">Tipe <span id="sort-type"></span></button></th>
                                         <th><button class="btn-icon" style="padding: 0; font-weight: inherit;" onclick="app.sortLogs('message')">Pesan <span id="sort-message"></span></button></th>
                                     </tr>
@@ -604,15 +615,15 @@
                 </section>
 
                 <!-- Devices View -->
-                <section id="view-devices" class="view-space hidden">
+                <section id="view-devices" class="view-space hidden" aria-labelledby="title-devices">
                     <div style="margin-bottom: 2rem;">
-                        <h2 style="font-size: 1.5rem; font-family: var(--font-heading);">Perangkat Cerdas (Nodes)</h2>
+                        <h2 id="title-devices" tabindex="-1" style="font-size: 1.5rem; font-family: var(--font-heading);">Perangkat Cerdas (Nodes)</h2>
                         <p style="color: var(--text-secondary);">Status mikrokontroler, sensor, dan aktuator secara real-time dari Firebase.</p>
                     </div>
                     
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
                         <!-- Node Info Card - explicitly NOT using .metric-card to avoid CSS font override -->
-                        <div class="glass-panel" id="node-card" style="padding: 1.5rem; border-left: 4px solid var(--danger); display: flex; flex-direction: column; gap: 1rem;">
+                        <div class="glass-panel" id="node-card" style="padding: 1.5rem; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 1rem;">
                             <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
                                 <h3 style="font-size: 1rem; font-weight: 700;"><i class="fa-solid fa-microchip" style="color: var(--text-muted); margin-right: 0.5rem;"></i>Node Utama (ESP32)</h3>
                                 <span id="node-status-badge" style="background: var(--danger-light); color: var(--danger); padding: 0.2rem 0.6rem; border-radius: 1rem; font-size: 0.75rem; font-weight: 600;">Offline</span>
@@ -656,11 +667,11 @@
                             <div style="display: flex; flex-direction: column; gap: 1rem; flex: 1;">
                                 <div>
                                     <label style="font-size: 0.85rem; color: var(--text-secondary);">Tanggal Tanam (Benih)</label>
-                                    <input type="date" id="harvest-date" style="width: 100%; padding: 0.5rem; margin-top: 0.25rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);" onchange="app.calculateHarvest()">
+                                    <input type="date" id="harvest-date" aria-label="Tanggal tanam" style="width: 100%; padding: 0.5rem; margin-top: 0.25rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);" onchange="app.calculateHarvest()">
                                 </div>
                                 <div>
                                     <label style="font-size: 0.85rem; color: var(--text-secondary);">Durasi Panen Ideal (Hari)</label>
-                                    <input type="number" id="harvest-duration" value="30" style="width: 100%; padding: 0.5rem; margin-top: 0.25rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);" onchange="app.calculateHarvest()">
+                                    <input type="number" id="harvest-duration" aria-label="Durasi tanam dalam hari" value="30" style="width: 100%; padding: 0.5rem; margin-top: 0.25rem; border-radius: var(--radius-sm); background: var(--bg-secondary); border: 1px solid var(--border-color); color: var(--text-primary);" onchange="app.calculateHarvest()">
                                 </div>
                                 <div style="background: var(--brand-primary-light); color: var(--brand-primary); padding: 1rem; border-radius: var(--radius-sm); text-align: center; margin-top: auto;">
                                     <div style="font-size: 0.875rem;">Estimasi Panen Dalam</div>
@@ -688,9 +699,9 @@
                 </section>
 
                 <!-- Eco Score View -->
-                <section id="view-eco" class="view-space hidden">
+                <section id="view-eco" class="view-space hidden" aria-labelledby="title-eco">
                     <div style="margin-bottom: 2rem;">
-                        <h2 style="font-size: 1.5rem; font-family: var(--font-heading);">Eco-Score &amp; Gamifikasi</h2>
+                        <h2 id="title-eco" tabindex="-1" style="font-size: 1.5rem; font-family: var(--font-heading);">Eco-Score &amp; Gamifikasi</h2>
                         <p style="color: var(--text-secondary);">Lacak seberapa efisien kebun Anda beroperasi berdasarkan rules sensor &amp; otomasi aktif.</p>
                     </div>
 
@@ -748,22 +759,22 @@
         </div>
 
         <!-- Mobile Bottom Navigation Bar (Thumb-Friendly) -->
-        <nav id="bottom-nav" class="bottom-nav">
-            <button id="mobile-nav-overview" class="bottom-nav-item is-active" onclick="app.navigate('overview')" aria-label="Overview">
+        <nav id="bottom-nav" class="bottom-nav" aria-label="Navigasi dashboard">
+            <button id="mobile-nav-overview" class="bottom-nav-item is-active" onclick="app.navigate('overview')" aria-label="Ringkasan Kebun">
                 <i class="fa-solid fa-table-cells-large"></i>
-                <span>Beranda</span>
+                <span>Ringkasan</span>
             </button>
             <button id="mobile-nav-automation" class="bottom-nav-item" onclick="app.navigate('automation')" aria-label="Otomasi">
                 <i class="fa-solid fa-sliders"></i>
                 <span>Otomasi</span>
             </button>
-            <button id="mobile-nav-logs" class="bottom-nav-item" onclick="app.navigate('logs')" aria-label="Log">
+            <button id="mobile-nav-logs" class="bottom-nav-item" onclick="app.navigate('logs')" aria-label="Riwayat dan alarm">
                 <i class="fa-solid fa-clock-rotate-left"></i>
-                <span>Log</span>
+                <span>Riwayat</span>
             </button>
             <button id="mobile-nav-devices" class="bottom-nav-item" onclick="app.navigate('devices')" aria-label="Perangkat">
                 <i class="fa-solid fa-microchip"></i>
-                <span>Node</span>
+                <span>Perangkat</span>
             </button>
             <button id="mobile-nav-eco" class="bottom-nav-item" onclick="app.navigate('eco')" aria-label="Eco-Score">
                 <i class="fa-solid fa-leaf"></i>
@@ -775,8 +786,15 @@
     <!-- Authentication dialog -->
     <dialog id="login-modal" class="auth-dialog" aria-labelledby="auth-title" aria-describedby="auth-description">
         <div class="auth-layout">
-            <aside class="auth-story"><a class="brand" href="#" onclick="app.hideLoginModal()"><span class="brand-mark"><i class="fa-solid fa-leaf"></i></span> gardenist.</a><div class="auth-story-copy"><span class="eyebrow">YOUR GARDEN IS CALLING</span><h2>Sedikit perhatian.<br>Banyak kehidupan.</h2><p>Ruang yang tenang untuk merawat<br>apa yang Anda tumbuhkan.</p></div><div class="auth-story-footer"><i class="fa-solid fa-seedling"></i><span>Terhubung dengan kebun.<br>Lebih dekat dengan alam.</span></div></aside>
-            <div class="auth-panel"><button class="auth-close btn-icon" onclick="app.hideLoginModal()" aria-label="Tutup login"><i class="fa-solid fa-xmark"></i></button><span class="auth-kicker"><i class="fa-solid fa-leaf"></i> SELAMAT DATANG DI GARDENIST</span><h2 id="auth-title">Senang Anda kembali.</h2><p id="auth-description">Masuk untuk melihat kabar kebun Anda hari ini.</p>
+            <aside class="auth-story">
+                <span class="brand landing-brand"><span class="landing-brand-mark"><i class="fa-solid fa-seedling" aria-hidden="true"></i></span> gardenist.</span>
+                <div class="auth-story-copy">
+                    <h2>Kondisi kebun Anda</h2>
+                    <p>Lihat pembacaan sensor, riwayat, dan pengaturan irigasi di dashboard.</p>
+                </div>
+                <img src="/garden-photo.jpg" width="1100" height="1579" alt="" loading="lazy">
+            </aside>
+            <div class="auth-panel"><button class="auth-close btn-icon" onclick="app.hideLoginModal()" aria-label="Tutup login"><i class="fa-solid fa-xmark"></i></button><h2 id="auth-title">Masuk ke Gardenist</h2><p id="auth-description">Gunakan akun Google atau email untuk membuka dashboard.</p>
                 <button id="google-login-button" type="button" class="google-button" onclick="app.loginWithGoogle()"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6C44.4 38.04 46.98 31.86 46.98 24.55Z"/><path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.87 23.87 0 0 0 0 24c0 3.87.93 7.53 2.56 10.78l7.97-6.19Z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.92 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48Z"/></svg><span>Lanjutkan dengan Google</span></button>
                 <div class="auth-divider"><span>atau masuk dengan email</span></div>
                 <form id="login-form" onsubmit="event.preventDefault(); app.login()"><div class="auth-field"><label for="login-email">Alamat email</label><input type="email" id="login-email" name="email" placeholder="nama@email.com" autocomplete="username" required maxlength="254"></div><div class="auth-field"><div class="auth-field-heading"><label for="login-password">Kata sandi</label><button id="reset-password-button" type="button" class="text-button" onclick="app.resetPassword()">Lupa kata sandi?</button></div><div class="password-field"><input type="password" id="login-password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required><button type="button" class="password-toggle" aria-label="Tampilkan kata sandi" aria-pressed="false" onclick="app.togglePassword(this)"><i class="fa-regular fa-eye"></i></button></div></div><p id="auth-feedback" class="auth-feedback hidden" role="status" aria-live="polite"></p><button id="email-login-button" class="btn btn-primary auth-submit" type="submit"><span>Masuk ke dashboard</span><i class="fa-solid fa-arrow-right"></i></button></form>

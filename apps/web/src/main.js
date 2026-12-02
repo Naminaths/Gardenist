@@ -1,5 +1,9 @@
 import './style.css';
 import './premium.css';
+import './landing.css';
+import './landing-auth.css';
+import './dashboard-shell.css';
+import './dashboard-overview.css';
 
 let database, auth, ref, onValue, set, push, query, limitToLast, get;
 let signInWithEmailAndPassword, signOut, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, sendPasswordResetEmail;
@@ -8,26 +12,29 @@ let Swal;
 
 const SENSOR_DEFAULTS = { soil: 0, temp: 0, humidity: 0, tank: 0, light: 0, mq135: 0 };
 const DEVICE_KEYS = ['pump', 'uv', 'mist', 'buzzer'];
+const DEVICE_LABELS = { pump: 'Pompa Air', uv: 'Lampu UV', mist: 'Mist Maker', buzzer: 'Alarm Buzzer' };
 const VIEW_KEYS = ['overview', 'automation', 'logs', 'devices', 'eco'];
 
 const chartMeta = {
-    soil: { label: 'Kelembaban Tanah (%)', color: '#10b981', bg: 'rgba(16, 185, 129, 0.12)' },
-    hum: { label: 'Kelembaban Udara (%)', color: '#0891b2', bg: 'rgba(8, 145, 178, 0.12)' },
-    temp: { label: 'Suhu Lingkungan (°C)', color: '#f97316', bg: 'rgba(249, 115, 22, 0.12)' },
-    light: { label: 'Intensitas Cahaya (Lx)', color: '#ca8a04', bg: 'rgba(202, 138, 4, 0.12)' },
-    mq135: { label: 'Kualitas Udara (PPM)', color: '#e11d48', bg: 'rgba(225, 29, 72, 0.12)' },
-    tank: { label: 'Level Air Tangki (%)', color: '#4f46e5', bg: 'rgba(79, 70, 229, 0.12)' }
+    soil: { label: 'Kelembaban Tanah', unit: '%' },
+    hum: { label: 'Kelembaban Udara', unit: '% RH', source: 'humidity' },
+    temp: { label: 'Suhu Lingkungan', unit: '°C' },
+    light: { label: 'Intensitas Cahaya', unit: 'Lx' },
+    mq135: { label: 'Kualitas Udara', unit: 'PPM' },
+    tank: { label: 'Level Air Tangki', unit: '%' }
 };
+const MAX_CHART_SAMPLES = 30;
+const chartTime = new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const chartNumber = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 2 });
 
 const text = (id, value) => {
     const el = document.getElementById(id);
-    if (el) el.innerText = value;
+    if (el && el.textContent !== String(value)) el.textContent = value;
 };
 
 window.app = {
     charts: {},
     initialized: false,
-    clockTimer: null,
     authBusy: false,
     subscriptions: [],
     state: {
@@ -39,9 +46,12 @@ window.app = {
         ecoPoints: 0,
         weather: { isRaining: false },
         mq135_ref: null,
-        pinnedKey: null,
         sensorReady: false,
+        reportedSensors: new Set(),
         firebaseConnected: false,
+        connectionKnown: false,
+        deviceReady: false,
+        automationReady: false,
         logs: {
             items: [],
             filtered: [],
@@ -92,7 +102,6 @@ window.app = {
         this.initialized = true;
         this.connectFirebase();
         if (!this.inputsReady) { this.setupInputs(); this.inputsReady = true; }
-        this.startClock();
     },
 
     
@@ -209,13 +218,32 @@ window.app = {
 
     toggleTheme: function() {
         const dark = document.documentElement.classList.toggle('dark');
+        this.syncThemeControls();
+        this.refreshChartTheme();
         try { localStorage.setItem('gardenist-theme', dark ? 'dark' : 'light'); } catch {}
     },
 
-    toggleDemoPump: function(button) {
-        const enabled = button.getAttribute('aria-checked') !== 'true';
-        button.setAttribute('aria-checked', String(enabled));
-        text('demo-pump-status', enabled ? 'Aktif · simulasi penyiraman berjalan' : 'Nonaktif · coba tombol di atas');
+    syncThemeControls: function () {
+        const dark = document.documentElement.classList.contains('dark');
+        document.querySelectorAll('.dashboard-theme, .landing-theme').forEach(button => {
+            button.setAttribute('aria-pressed', String(dark));
+        });
+    },
+
+    startLanding: async function () {
+        if (this.landingRequest) return;
+        const request = Symbol();
+        const page = document.getElementById('landing-page');
+        this.landingRequest = request;
+        try {
+            const { mountLanding } = await import('./landing-3d.js');
+            if (this.landingRequest === request && !page.classList.contains('hidden')) {
+                this.stopLanding = mountLanding(page);
+            }
+        } catch (error) {
+            if (this.landingRequest === request) this.landingRequest = null;
+            console.warn('Interaksi beranda tidak dapat dimuat:', error);
+        }
     },
 
     checkWeather: async function() {
@@ -465,6 +493,9 @@ window.app = {
 
     enterDashboard: async function () {
         if (!this.state.user) return;
+        this.landingRequest = null;
+        this.stopLanding?.();
+        this.stopLanding = null;
         this.hideLoginModal();
         document.getElementById('login-password').value = '';
         document.getElementById('landing-page')?.classList.add('hidden');
@@ -472,12 +503,13 @@ window.app = {
         text('user-name', this.state.user.displayName || this.state.user.email || 'Akun Gardenist');
         text('user-avatar', (this.state.user.displayName || this.state.user.email || 'G').charAt(0).toUpperCase());
         this.initSidebar();
+        this.handleRoute();
         try {
             await this.init();
-            this.handleRoute();
         } catch (error) {
             this.initialized = false;
             text('connection-status', 'Gagal memuat. Muat ulang halaman.');
+            text('hero-node-status', 'Gagal memuat. Muat ulang halaman.');
             console.error('Dashboard initialization failed:', error);
         }
     },
@@ -485,22 +517,47 @@ window.app = {
     leaveDashboard: function() {
         this.subscriptions.forEach(unsubscribe => unsubscribe());
         this.subscriptions = [];
-        clearInterval(this.clockTimer);
         clearInterval(this._uptimeTimer);
+        this.stopDashboardMotion?.();
+        this.stopDashboardMotion = null;
+        this.stopDashboardGarden();
+        this.activeView = null;
         Object.values(this.charts).forEach(chart => chart?.destroy?.());
         this.charts = {};
         this.initialized = false;
         this.state.user = null;
         this.state.firebaseConnected = false;
+        this.state.connectionKnown = false;
+        this.state.deviceReady = false;
+        this.state.automationReady = false;
         this.state.sensorReady = false;
+        this.state.reportedSensors.clear();
         this.state.lastSensorUpdate = null;
         this.state.sensors = { ...SENSOR_DEFAULTS };
         this.state.devices = { pump: 0, uv: 0, mist: 0, buzzer: 0 };
         this.state.automation = { pump: { enabled: false, threshold: 30 }, mist: { enabled: false, threshold: 50 } };
         this.state.logs.items = [];
         this.state.logs.filtered = [];
+        for (const key of Object.keys(chartMeta)) {
+            text(`val-${key}`, '—');
+            this.metricStatus(`${key}-msg`, 'Menunggu data', 'tone-muted');
+        }
+        for (const key of DEVICE_KEYS) {
+            const toggle = document.getElementById(`toggle-${key}`);
+            toggle.checked = false;
+            delete toggle.dataset.pending;
+            const status = document.getElementById(`status-${key}`);
+            status.className = 'device-status';
+            status.textContent = 'Menunggu status';
+            document.getElementById(`card-action-${key}`).classList.remove('device-active');
+        }
+        text('actuator-feedback', '');
+        this.updateNodeStatus();
+        document.getElementById('pinnedChart').hidden = true;
+        document.getElementById('chart-empty').hidden = false;
         document.getElementById('dashboard-app')?.classList.add('hidden');
         document.getElementById('landing-page')?.classList.remove('hidden');
+        this.startLanding();
     },
 
 
@@ -521,6 +578,7 @@ window.app = {
 
     toggleSidebar: function (collapsed) {
         this.setSidebarCollapsed(collapsed);
+        document.getElementById(collapsed ? 'sidebar-reveal' : 'sidebar-hide')?.focus();
         setTimeout(() => {
             Object.values(this.charts).forEach((chart) => chart?.resize?.());
         }, 260);
@@ -569,17 +627,80 @@ window.app = {
         }
     },
     navigate: function (viewId, fromRoute = false) {
+        if (!VIEW_KEYS.includes(viewId)) return;
         if (!fromRoute) window.location.hash = viewId;
+        if (this.activeView === viewId) return;
+        const previousView = this.activeView;
+        this.activeView = viewId;
+        this.stopDashboardMotion?.();
+        this.stopDashboardMotion = null;
+        this.stopDashboardGarden();
         VIEW_KEYS.forEach((id) => {
             document.getElementById(`view-${id}`)?.classList.toggle('hidden', id !== viewId);
             document.getElementById(`nav-${id}`)?.classList.toggle('is-active', id === viewId);
             document.getElementById(`mobile-nav-${id}`)?.classList.toggle('is-active', id === viewId);
         });
-        text('dashboard-page-title', { overview: 'Ringkasan Kebun', automation: 'Otomasi', logs: 'Aktivitas & Alarm', devices: 'Perangkat Cerdas', eco: 'Eco-Score' }[viewId]);
+        text('dashboard-page-title', { overview: 'Ringkasan Kebun', automation: 'Otomasi', logs: 'Riwayat & Alarm', devices: 'Perangkat', eco: 'Eco-Score' }[viewId]);
         document.querySelectorAll('.sidebar-nav .nav-item, .bottom-nav-item').forEach(button => {
             if (button.classList.contains('is-active')) button.setAttribute('aria-current', 'page');
             else button.removeAttribute('aria-current');
         });
+        const view = document.getElementById(`view-${viewId}`);
+        document.querySelector('.dashboard-content').scrollTop = 0;
+        if (previousView) view.querySelector('h1, h2')?.focus({ preventScroll: true });
+        this.startDashboardMotion(view);
+        if (viewId === 'overview') this.startDashboardGarden(view.querySelector('[data-dashboard-garden]'));
+    },
+
+    startDashboardMotion: async function (view) {
+        const request = Symbol();
+        this.dashboardMotionRequest = request;
+        try {
+            const { startDashboardMotion } = await import('./dashboard-motion.js');
+            if (this.dashboardMotionRequest === request && this.activeView && !view.classList.contains('hidden')) {
+                this.stopDashboardMotion = startDashboardMotion(view);
+            }
+        } catch (error) {
+            console.warn('Animasi dashboard tidak dapat dimuat:', error);
+        }
+    },
+
+    startDashboardGarden: async function (root) {
+        const request = Symbol();
+        this.dashboardGardenRequest = request;
+        try {
+            const { mountDashboardGarden } = await import('./dashboard-garden-scene.js');
+            if (this.dashboardGardenRequest !== request) return;
+            this.dashboardGarden = mountDashboardGarden(root);
+            this.dashboardGarden?.selectSensor(this.activeMasterSensor);
+        } catch (error) {
+            console.warn('Model kebun 3D tidak dapat dimuat:', error);
+        }
+    },
+
+    stopDashboardGarden: function () {
+        this.dashboardGardenRequest = null;
+        this.dashboardGarden?.dispose();
+        this.dashboardGarden = null;
+    },
+
+    jumpToDashboardSection: function (id) {
+        const heading = document.getElementById(id);
+        heading.focus({ preventScroll: true });
+        heading.parentElement.scrollIntoView({
+            block: 'start',
+            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+        });
+    },
+
+    selectDashboardSensor: function (key) {
+        this.switchMasterChart(key);
+        const heading = document.getElementById('pinned-chart-title');
+        const scroller = document.querySelector('.dashboard-content').getBoundingClientRect();
+        const bounds = heading.getBoundingClientRect();
+        if (bounds.top < scroller.top || bounds.bottom > scroller.bottom) {
+            this.jumpToDashboardSection('pinned-chart-title');
+        }
     },
 
 
@@ -593,26 +714,21 @@ window.app = {
         };
 
         subscribe(ref(database, '.info/connected'), snapshot => {
-            const connected = snapshot.val() === true;
-            this.state.firebaseConnected = connected;
-            text('connection-status', this.isNodeOnline() ? 'ESP32 Online' : 'ESP32 Offline');
-            document.querySelector('.status-indicator .status-dot')?.classList.toggle('active', connected);
-            document.querySelector('.status-indicator')?.classList.toggle('is-offline', !this.isNodeOnline());
+            this.state.firebaseConnected = snapshot.val() === true;
+            this.state.connectionKnown = true;
+            this.updateNodeStatus();
         }, handleDbError);
 
         subscribe(ref(database, 'sensors'), (snapshot) => {
-            text('connection-status', 'Terhubung');
             const data = snapshot.val();
             if (!data) return;
 
             this.state.sensors = { ...this.state.sensors, ...data };
             this.state.sensorReady = true;
             this.state.lastSensorUpdate = Date.now();
-            this.updateDashboardUI(this.state.sensors);
-            this.updateSystemSummary();
-            this.updateAllCharts(this.state.sensors);
+            this.updateDashboardUI(data);
+            this.updateAllCharts(data);
             this.runAutomationLogic();
-            this.updateDevicesUI();
         }, handleDbError);
 
         subscribe(ref(database, 'config/node'), (snapshot) => {
@@ -636,114 +752,94 @@ window.app = {
 
     updateNodeStatus: function () {
         const online = this.isNodeOnline();
-        text('connection-status', online ? 'ESP32 Online' : 'ESP32 Offline');
+        const status = online ? 'ESP32 terhubung'
+            : this.state.sensorReady ? 'ESP32 offline'
+            : !this.state.connectionKnown ? 'Menunggu sambungan ESP32'
+            : this.state.firebaseConnected ? 'Menunggu data ESP32' : 'Firebase terputus';
+        text('connection-status', status);
+        text('hero-node-status', status);
+        document.querySelector('.garden-connection').classList.toggle('is-online', online);
+        document.querySelector('.garden-connection').classList.toggle('is-offline', this.state.connectionKnown && !online && (this.state.sensorReady || !this.state.firebaseConnected));
         document.querySelector('.status-indicator')?.classList.toggle('is-offline', !online);
-        const heroNodeStatus = document.getElementById('hero-node-status');
-        if (heroNodeStatus) {
-            heroNodeStatus.innerText = online ? 'ESP32 Online' : 'ESP32 Offline';
-            heroNodeStatus.parentElement?.classList.toggle('is-offline', !online);
-        }
-        const liveDot = document.getElementById('sensor-live-dot');
-        if (liveDot) liveDot.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${online ? '#10b981' : '#94a3b8'};display:inline-block;${online ? 'box-shadow:0 0 6px #10b981;animation:pulse 2s infinite;' : ''}"></span><span style="color:${online ? '#10b981' : '#64748b'};font-weight:600;">${online ? 'Live' : 'Offline'}</span>`;
+        document.querySelector('.status-indicator .status-dot')?.classList.toggle('active', online);
+        text('last-updated', this.state.lastSensorUpdate
+            ? 'Pembacaan terakhir: ' + this._relTime(this.state.lastSensorUpdate)
+            : 'Menunggu pembacaan sensor');
+        this.updateActuatorAvailability();
         this.updateDevicesUI();
         this.updateSystemSummary();
+    },
+
+    updateActuatorAvailability: function () {
+        const available = this.state.firebaseConnected && this.state.deviceReady;
+        for (const key of DEVICE_KEYS) {
+            const toggle = document.getElementById(`toggle-${key}`);
+            toggle.disabled = !available || toggle.dataset.pending === 'true';
+        }
+        text('actuator-availability', available ? ''
+            : this.state.connectionKnown && !this.state.firebaseConnected ? 'Sambungkan kembali ke Firebase untuk mengirim perintah.'
+            : 'Kontrol tersedia setelah status perangkat diterima.');
     },
 
     metricStatus: function (id, label, tone) {
         const el = document.getElementById(id);
         if (!el) return;
-        el.innerText = label;
+        el.textContent = label;
         el.className = `metric-status ${tone}`;
     },
 
-    updateGreeting: function () {
-        const hour = new Date().getHours();
-        let greeting = 'Kondisi Kebun Hari Ini';
-        if (hour >= 4 && hour < 11) greeting = 'Selamat Pagi, Petani Cerdas 🌅';
-        else if (hour >= 11 && hour < 15) greeting = 'Selamat Siang, Petani Cerdas ☀️';
-        else if (hour >= 15 && hour < 18) greeting = 'Selamat Sore, Petani Cerdas 🌇';
-        else greeting = 'Selamat Malam, Petani Cerdas 🌙';
-        
-        const el = document.getElementById('hero-greeting-text');
-        if (el) el.innerText = greeting;
-    },
-
     updateDashboardUI: function (data) {
-        // Helper: update a sensor bar fill width
-        const setBar = (id, pct) => {
-            const el = document.getElementById(id);
-            if (el) el.style.width = Math.min(100, Math.max(0, pct)).toFixed(1) + '%';
+        const display = (key, reading, unit) => {
+            const numeric = typeof reading === 'number' || (typeof reading === 'string' && reading.trim() !== '');
+            if (!numeric || !Number.isFinite(Number(reading))) return false;
+            text(`val-${key}`, `${reading}${unit}`);
+            this.state.reportedSensors.add(key);
+            return true;
         };
 
-        this.updateNodeStatus();
-
-        // Update live dot indicator & Hero node status
-        const liveDot = document.getElementById('sensor-live-dot');
-        if (liveDot) {
-            const online = this.isNodeOnline();
-            liveDot.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:${online ? '#10b981' : '#94a3b8'};display:inline-block;${online ? 'box-shadow:0 0 6px #10b981;animation:pulse 2s infinite;' : ''}"></span><span style="color:${online ? '#10b981' : '#64748b'};font-weight:600;">${online ? 'Live' : 'Offline'}</span>`;
+        if (display('soil', data.soil, '%')) {
+            this.metricStatus('soil-msg', data.soil < 40 ? 'Terlalu kering' : data.soil > 60 ? 'Terlalu lembap' : 'Ideal', data.soil < 40 ? 'tone-info' : data.soil > 60 ? 'tone-danger' : 'tone-good');
         }
-        const heroNodeStatus = document.getElementById('hero-node-status');
-        if (heroNodeStatus) {
-            heroNodeStatus.innerText = this.isNodeOnline() ? 'ESP32 Online' : 'ESP32 Offline';
-            heroNodeStatus.parentElement?.classList.toggle('is-offline', !this.isNodeOnline());
+        if (display('hum', data.humidity, '% RH')) {
+            this.metricStatus('hum-msg', data.humidity < 40 ? 'Terlalu kering' : data.humidity > 60 ? 'Terlalu lembap' : 'Ideal', data.humidity < 40 ? 'tone-info' : data.humidity > 60 ? 'tone-danger' : 'tone-good');
         }
-
-        this.updateGreeting();
-
-        if (data.soil !== undefined) {
-            text('val-soil', `${data.soil}%`);
-            setBar('bar-fill-soil', data.soil); // 0-100%
-            this.metricStatus('soil-msg', data.soil < 40 ? 'Terlalu kering' : data.soil > 60 ? 'Terlalu lembab' : 'Ideal', data.soil < 40 ? 'tone-info' : data.soil > 60 ? 'tone-danger' : 'tone-good');
-        }
-        if (data.humidity !== undefined) {
-            text('val-hum', `${data.humidity}%`);
-            setBar('bar-fill-hum', data.humidity); // 0-100%
-            this.metricStatus('hum-msg', data.humidity < 40 ? 'Terlalu kering' : data.humidity > 60 ? 'Terlalu lembab' : 'Ideal', data.humidity < 40 ? 'tone-info' : data.humidity > 60 ? 'tone-danger' : 'tone-good');
-        }
-        if (data.temp !== undefined) {
-            text('val-temp', `${data.temp}°C`);
-            setBar('bar-fill-temp', (data.temp / 50) * 100); // max scale 50°C
+        if (display('temp', data.temp, ' °C')) {
             this.metricStatus('temp-msg', data.temp < 15 ? 'Terlalu dingin' : data.temp > 30 ? 'Terlalu panas' : 'Ideal', data.temp < 15 ? 'tone-info' : data.temp > 30 ? 'tone-danger' : 'tone-good');
         }
-        if (data.light !== undefined) {
-            text('val-light', `${data.light} Lx`);
-            setBar('bar-fill-light', (data.light / 3000) * 100); // max scale 3000 Lx
+        if (display('light', data.light, ' Lx')) {
             this.metricStatus('light-msg', data.light < 500 ? 'Kurang cahaya' : data.light > 2000 ? 'Terlalu terang' : 'Ideal', data.light < 500 ? 'tone-info' : data.light > 2000 ? 'tone-danger' : 'tone-good');
         }
-        if (data.mq135 !== undefined) {
-            text('val-mq135', `${data.mq135} PPM`);
-            setBar('bar-fill-mq135', (data.mq135 / 1200) * 100); // max scale 1200 PPM
-            this.metricStatus('mq135-msg', data.mq135 < 450 ? 'Udara segar' : data.mq135 < 900 ? 'Cukup baik' : 'Polusi tinggi', data.mq135 < 450 ? 'tone-good' : data.mq135 < 900 ? 'tone-warning' : 'tone-danger');
+        if (display('mq135', data.mq135, ' PPM')) {
+            this.metricStatus('mq135-msg', data.mq135 < 450 ? 'Normal' : data.mq135 < 900 ? 'Waspada' : 'Polusi tinggi', data.mq135 < 450 ? 'tone-good' : data.mq135 < 900 ? 'tone-warning' : 'tone-danger');
         }
-        if (data.tank !== undefined) {
-            text('val-tank', `${data.tank}%`);
-            setBar('bar-fill-tank', data.tank); // 0-100%
-            this.metricStatus('tank-msg', data.tank < 10 ? 'Perlu isi air' : 'Aman', data.tank < 10 ? 'tone-danger animate-pulse' : 'tone-muted');
+        if (display('tank', data.tank, '%')) {
+            this.metricStatus('tank-msg', data.tank < 10 ? 'Perlu isi air' : data.tank < 30 ? 'Air menipis' : 'Aman', data.tank < 10 ? 'tone-danger' : data.tank < 30 ? 'tone-warning' : 'tone-good');
         }
+        this.updateNodeStatus();
     },
-
 
     getSensorIssues: function () {
         if (!this.state.sensorReady) return [];
 
         const s = this.state.sensors;
-        if (s.soil === 0 && s.humidity === 0 && s.temp === 0 && s.light === 0 && s.mq135 === 0) {
+        const reported = this.state.reportedSensors;
+        if (reported.size === Object.keys(chartMeta).length &&
+            s.soil === 0 && s.humidity === 0 && s.temp === 0 && s.light === 0 && s.mq135 === 0) {
             return [];
         }
 
         const issues = [];
 
-        if (s.soil < 40) issues.push('Tanah kering');
-        if (s.soil > 60) issues.push('Tanah lembab');
-        if (s.humidity < 40) issues.push('Udara kering');
-        if (s.humidity > 60) issues.push('Udara lembab');
-        if (s.temp < 15) issues.push('Suhu rendah');
-        if (s.temp > 30) issues.push('Suhu tinggi');
-        if (s.light < 500) issues.push('Cahaya rendah');
-        if (s.light > 2000) issues.push('Cahaya berlebih');
-        if (s.mq135 >= 900) issues.push('Polusi tinggi');
-        if (s.tank < 10 && s.tank > 0) issues.push('Tangki kritis');
+        if (reported.has('soil') && s.soil < 40) issues.push('Tanah kering');
+        if (reported.has('soil') && s.soil > 60) issues.push('Tanah lembab');
+        if (reported.has('hum') && s.humidity < 40) issues.push('Udara kering');
+        if (reported.has('hum') && s.humidity > 60) issues.push('Udara lembab');
+        if (reported.has('temp') && s.temp < 15) issues.push('Suhu rendah');
+        if (reported.has('temp') && s.temp > 30) issues.push('Suhu tinggi');
+        if (reported.has('light') && s.light < 500) issues.push('Cahaya rendah');
+        if (reported.has('light') && s.light > 2000) issues.push('Cahaya berlebih');
+        if (reported.has('mq135') && s.mq135 >= 450) issues.push(s.mq135 >= 900 ? 'Polusi tinggi' : 'Kualitas udara menurun');
+        if (reported.has('tank') && s.tank < 30) issues.push(s.tank < 10 ? 'Tangki kritis' : 'Air tangki menipis');
 
         return issues;
     },
@@ -892,28 +988,35 @@ window.app = {
         const issues = this.getSensorIssues();
         const activeDevices = DEVICE_KEYS.filter((key) => this.state.devices[key] == 1);
         const activeAutomation = ['pump', 'mist'].filter((key) => this.state.automation?.[key]?.enabled);
-        
-        let healthScore = Math.max(0, Math.round(((10 - issues.length) / 10) * 100));
-        
-        const s = this.state.sensors;
-        const isDisconnected = s.soil === 0 && s.humidity === 0 && s.temp === 0 && s.light === 0 && s.mq135 === 0;
-        
-        if (isDisconnected) {
-            healthScore = 0;
-        }
+        const hasReadings = this.state.reportedSensors.size > 0;
+        const hasAllReadings = this.state.reportedSensors.size === Object.keys(chartMeta).length;
+        const sensors = this.state.sensors;
+        const sensorsDisconnected = hasAllReadings
+            && sensors.soil === 0 && sensors.humidity === 0 && sensors.temp === 0 && sensors.light === 0 && sensors.mq135 === 0;
 
-        text('summary-health', this.state.sensorReady ? `${healthScore}%` : '--');
-        text('summary-health-note', !this.state.sensorReady ? 'Menunggu data sensor' : isDisconnected ? 'Sensor belum terhubung' : issues.length ? `${issues.slice(0, 2).join(', ')}${issues.length > 2 ? ` +${issues.length - 2}` : ''}` : 'Semua parameter dalam batas aman');
-        text('summary-devices', `${activeDevices.length}/${DEVICE_KEYS.length}`);
-        text('summary-devices-note', activeDevices.length ? activeDevices.map((key) => key.toUpperCase()).join(', ') : 'Belum ada perangkat aktif');
-        text('summary-alerts', `${issues.length} isu`);
-        text('summary-alerts-note', isDisconnected ? 'Sensor belum terhubung' : issues.length ? issues.slice(0, 3).join(', ') : 'Tidak ada alarm kritis');
-        text('summary-automation', `${activeAutomation.length}/2`);
-        text('summary-automation-note', activeAutomation.length ? activeAutomation.map((key) => key === 'pump' ? 'Auto Siram' : 'Auto Mist').join(', ') : 'Aturan otomatis nonaktif');
+        text('summary-health', !hasReadings ? 'Menunggu data' : sensorsDisconnected ? 'Sensor tidak merespons'
+            : !this.isNodeOnline() ? 'Data terakhir' : issues.length ? 'Perlu perhatian'
+            : hasAllReadings ? 'Dalam batas aman' : 'Pembacaan sebagian');
+        document.querySelector('.garden-summary-condition').dataset.tone = issues.length || sensorsDisconnected ? 'attention' : '';
+        text('summary-health-note', !hasReadings ? 'Pembacaan akan muncul saat ESP32 terhubung.'
+            : sensorsDisconnected ? 'Periksa kabel dan sambungan sensor.'
+            : !this.isNodeOnline() ? 'Sambungkan ulang ESP32 untuk memperbarui data.'
+            : hasAllReadings ? 'Berdasarkan pembacaan terbaru.' : 'Sebagian sensor sudah mengirim data.');
+        text('summary-alerts', hasReadings && !sensorsDisconnected ? String(issues.length) : '—');
+        text('summary-alerts-note', !hasReadings || sensorsDisconnected ? 'Diperiksa setelah data diterima'
+            : issues.length ? `${issues.slice(0, 2).join(', ')}${issues.length > 2 ? ` +${issues.length - 2}` : ''}` : 'Tidak ada peringatan');
+
+        text('summary-devices', this.state.deviceReady ? `${activeDevices.length} dari ${DEVICE_KEYS.length}` : '—');
+        text('summary-devices-note', !this.state.deviceReady ? 'Menunggu status perangkat'
+            : activeDevices.length ? activeDevices.map(key => DEVICE_LABELS[key]).join(', ') : 'Semua perangkat nonaktif');
+        text('summary-automation', this.state.automationReady ? `${activeAutomation.length} dari 2` : '—');
+        text('summary-automation-note', !this.state.automationReady ? 'Menunggu pengaturan'
+            : activeAutomation.length ? activeAutomation.map(key => key === 'pump' ? 'Auto Siram' : 'Auto Mist').join(', ') : 'Semua aturan nonaktif');
     },
 
     syncDeviceToggles: function (devices) {
         if (!devices) return;
+        this.state.deviceReady = true;
         this.state.devices = { ...this.state.devices, ...devices };
 
         DEVICE_KEYS.forEach((key) => {
@@ -921,24 +1024,22 @@ window.app = {
             const toggle = document.getElementById(`toggle-${key}`);
             const status = document.getElementById(`status-${key}`);
             const cardAction = document.getElementById(`card-action-${key}`);
-            const stateInd = document.getElementById(`state-ind-${key}`);
 
             if (toggle) toggle.checked = enabled;
             if (cardAction) cardAction.classList.toggle('device-active', enabled);
-            if (stateInd) stateInd.innerText = enabled ? 'ON' : 'OFF';
 
             if (!status) return;
 
-            let label = enabled ? 'ON' : 'OFF';
+            let label = enabled ? 'Aktif' : 'Nonaktif';
             let className = enabled ? 'device-status is-on' : 'device-status';
 
             if (key === 'buzzer' && enabled) {
                 const tankCritical = this.state.alarmReason === 'tank' || this.state.sensors.tank < 10;
                 const pollutionCritical = this.state.alarmReason === 'pollution' || this.state.sensors.mq135 > 900;
 
-                if (tankCritical && pollutionCritical) label = 'ON (Tangki & polusi kritis)';
-                else if (tankCritical) label = 'ON (Tangki kritis)';
-                else if (pollutionCritical) label = 'ON (Polusi tinggi)';
+                if (tankCritical && pollutionCritical) label = 'Aktif: tangki dan polusi kritis';
+                else if (tankCritical) label = 'Aktif: tangki kritis';
+                else if (pollutionCritical) label = 'Aktif: polusi tinggi';
 
                 className = 'device-status is-alert';
             }
@@ -947,11 +1048,16 @@ window.app = {
             status.className = className;
         });
 
+        this.updateActuatorAvailability();
         this.updateSystemSummary();
     },
 
     syncAutomationUI: function (cfg) {
-        if (!cfg) return;
+        this.state.automationReady = true;
+        if (!cfg) {
+            this.updateSystemSummary();
+            return;
+        }
         this.state.automation = { ...this.state.automation, ...cfg };
 
         if (cfg.pump) {
@@ -979,10 +1085,45 @@ window.app = {
         push(ref(database, 'logs'), { timestamp: Date.now(), type, message });
     },
 
-    toggleDevice: function (key, enabled, source = 'MANUAL') {
+    toggleDevice: async function (key, enabled, source = 'MANUAL') {
         if (!database) return;
-        set(ref(database, `devices/${key}`), enabled ? 1 : 0)
-            .then(() => this.logActivity(source, `${key.toUpperCase()} ${enabled ? 'ON' : 'OFF'}`));
+        const manual = source === 'MANUAL';
+        const toggle = document.getElementById(`toggle-${key}`);
+        const feedback = document.getElementById('actuator-feedback');
+        const user = this.state.user;
+        if (manual) {
+            if (!this.state.firebaseConnected || !this.state.deviceReady) {
+                toggle.checked = this.state.devices[key] == 1;
+                feedback.classList.add('is-error');
+                text('actuator-feedback', 'Sambungan terputus. Coba lagi setelah tersambung.');
+                return;
+            }
+            toggle.dataset.pending = 'true';
+            this.updateActuatorAvailability();
+            feedback.classList.remove('is-error');
+            text('actuator-feedback', `Mengirim perintah untuk ${DEVICE_LABELS[key]}…`);
+        }
+
+        try {
+            await set(ref(database, `devices/${key}`), enabled ? 1 : 0);
+        } catch (error) {
+            if (manual && this.state.user === user) {
+                toggle.checked = this.state.devices[key] == 1;
+                feedback.classList.add('is-error');
+                text('actuator-feedback', 'Perintah gagal dikirim. Coba lagi.');
+            } else {
+                console.error('Gagal mengubah status aktuator:', error);
+            }
+            return;
+        } finally {
+            if (manual && this.state.user === user) {
+                delete toggle.dataset.pending;
+                this.updateActuatorAvailability();
+            }
+        }
+
+        if (manual && this.state.user === user) text('actuator-feedback', `Perintah untuk ${DEVICE_LABELS[key]} terkirim.`);
+        this.logActivity(source, `${key.toUpperCase()} ${enabled ? 'ON' : 'OFF'}`);
     },
 
     saveAutomation: async function (type) {
@@ -1031,7 +1172,7 @@ window.app = {
         const shouldBuzz = pollutionCritical || tankCritical;
 
         if (pollutionCritical) {
-            this.metricStatus('mq135-msg', pollutionSpike ? 'Bahaya: lonjakan polusi' : 'Bahaya: polusi tinggi', 'tone-danger animate-pulse');
+            this.metricStatus('mq135-msg', pollutionSpike ? 'Bahaya: lonjakan polusi' : 'Bahaya: polusi tinggi', 'tone-danger');
         }
 
         if (shouldBuzz && d.buzzer == 0) {
@@ -1248,29 +1389,56 @@ window.app = {
         });
     },
 
-    createChartConfig: function (ctx, meta) {
-        return new Chart(ctx, {
+    createChartConfig: function (canvas, meta, samples) {
+        return new Chart(canvas, {
             type: 'line',
             data: {
-                labels: Array(15).fill(''),
                 datasets: [{
                     label: meta.label,
-                    data: Array(15).fill(0),
-                    borderColor: meta.color,
-                    backgroundColor: meta.bg,
+                    unit: meta.unit,
+                    data: samples,
                     borderWidth: 2,
-                    tension: 0.4,
                     fill: true,
-                    pointRadius: 0,
-                    pointHoverRadius: 4
+                    pointRadius: 2,
+                    pointHoverRadius: 5
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
-                scales: { x: { display: false }, y: { beginAtZero: true } },
-                plugins: { legend: { display: false } },
-                interaction: { intersect: false, mode: 'index' }
+                animation: false,
+                scales: {
+                    x: {
+                        type: 'linear',
+                        bounds: 'data',
+                        afterDataLimits(scale) {
+                            const points = scale.chart.data.datasets[0].data;
+                            const timestamp = points[0]?.x;
+                            if (timestamp !== undefined && timestamp === points.at(-1).x) {
+                                scale.min = timestamp - 1000;
+                                scale.max = timestamp + 1000;
+                            }
+                        },
+                        grid: { display: false },
+                        ticks: { callback: value => chartTime.format(value), maxTicksLimit: 5, maxRotation: 0 }
+                    },
+                    y: {
+                        grace: '8%',
+                        ticks: { callback: value => chartNumber.format(value), maxTicksLimit: 6 }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        padding: 10,
+                        cornerRadius: 8,
+                        callbacks: {
+                            title: ([point]) => chartTime.format(point.parsed.x),
+                            label: point => `${chartNumber.format(point.parsed.y)} ${point.dataset.unit}`
+                        }
+                    }
+                },
+                interaction: { intersect: false, mode: 'nearest' }
             }
         });
     },
@@ -1281,135 +1449,107 @@ window.app = {
             Chart = module.default;
         }
 
-        Object.entries(chartMeta).forEach(([key, meta]) => {
-            const canvasId = `${key}Chart`;
-            const canvas = document.getElementById(canvasId);
-            if (canvas) this.charts[key] = this.createChartConfig(canvas.getContext('2d'), meta);
-        });
-
-        // Initialize default master chart with soil sensor
-        this.switchMasterChart('soil');
+        this.chartSamples = Object.fromEntries(Object.keys(chartMeta).map(key => [key, []]));
+        this.activeMasterSensor = 'soil';
+        this.setTimeFilter(MAX_CHART_SAMPLES);
     },
 
     activeMasterSensor: 'soil',
-    activeTimeRange: 'realtime',
+    activeTimeRange: MAX_CHART_SAMPLES,
 
     switchMasterChart: function (key) {
         if (!key || !chartMeta[key]) return;
         this.activeMasterSensor = key;
+        this.dashboardGarden?.selectSensor(key);
 
-        // Highlight active pill
-        document.querySelectorAll('.chart-pill').forEach((btn) => {
-            btn.classList.toggle('is-active', btn.dataset.sensor === key);
-        });
-
-        // Highlight selected carousel card
         document.querySelectorAll('.sensor-carousel-card').forEach((card) => {
-            card.classList.toggle('is-selected', card.id === `carousel-card-${key}`);
+            const selected = card.dataset.sensor === key;
+            card.classList.toggle('is-selected', selected);
+            card.setAttribute('aria-pressed', String(selected));
         });
 
-        // Render master chart
         this.pinChart(key);
     },
 
-    setTimeFilter: function (range, btnEl) {
-        this.activeTimeRange = range;
-        document.querySelectorAll('.time-filter-btn').forEach((b) => b.classList.remove('is-active'));
-        if (btnEl) btnEl.classList.add('is-active');
-
-        if (this.activeMasterSensor) {
-            this.switchMasterChart(this.activeMasterSensor);
-        }
+    setTimeFilter: function (range) {
+        const count = Number(range);
+        if (!Number.isInteger(count) || count < 1 || count > MAX_CHART_SAMPLES) return;
+        this.activeTimeRange = count;
+        document.querySelectorAll('.time-filter-btn').forEach(button => {
+            const selected = Number(button.dataset.range) === count;
+            button.classList.toggle('is-active', selected);
+            button.setAttribute('aria-pressed', String(selected));
+        });
+        this.switchMasterChart(this.activeMasterSensor);
     },
 
     updateAllCharts: function (sensors) {
-        if (!this.charts.soil) return;
+        if (!this.chartSamples) return;
 
-        const now = new Date().toLocaleTimeString('id-ID', { hour12: false });
-        const updateSingle = (chart, value) => {
-            if (!chart) return;
-            if (chart.data.datasets[0].data.length > 20) {
-                chart.data.datasets[0].data.shift();
-                chart.data.labels.shift();
-            }
-            chart.data.datasets[0].data.push(value);
-            chart.data.labels.push(now);
-            chart.update('none');
-        };
-        const updateSensor = (chart, value) => {
-            const parsed = Number(value);
-            if (Number.isFinite(parsed)) updateSingle(chart, parsed);
-        };
+        const timestamp = Date.now();
+        for (const [key, meta] of Object.entries(chartMeta)) {
+            const reading = sensors[meta.source ?? key];
+            const numeric = typeof reading === 'number' || (typeof reading === 'string' && reading.trim() !== '');
+            if (!numeric || !Number.isFinite(Number(reading))) continue;
 
-        updateSensor(this.charts.soil, sensors.soil);
-        updateSensor(this.charts.hum, sensors.humidity);
-        updateSensor(this.charts.temp, sensors.temp);
-        updateSensor(this.charts.light, sensors.light);
-        updateSensor(this.charts.mq135, sensors.mq135);
-        updateSensor(this.charts.tank, sensors.tank);
+            const samples = this.chartSamples[key];
+            if (samples.length >= MAX_CHART_SAMPLES) samples.shift();
+            samples.push({ x: timestamp, y: Number(reading) });
 
-        const pinnedSource = this.state.pinnedKey === 'hum' ? 'humidity' : this.state.pinnedKey;
-        if (this.state.pinnedKey && sensors[pinnedSource] !== undefined) {
-            updateSensor(this.charts.pinned, sensors[pinnedSource]);
+            if (key === this.activeMasterSensor) this.pinChart(key);
         }
     },
 
     pinChart: function (key) {
-        if (!Chart) return;
-        if (!key || !chartMeta[key]) return;
-
-        this.state.pinnedKey = key;
-        text('pinned-chart-title', `Tren ${chartMeta[key].label}`);
-
-        this.charts.pinned?.destroy();
-        const source = this.charts[key];
+        const meta = chartMeta[key];
+        if (!meta) return;
+        text('pinned-chart-title', `Tren ${meta.label}`);
         const canvas = document.getElementById('pinnedChart');
         if (!canvas) return;
 
-        const labels = source?.data.labels?.length ? [...source.data.labels] : Array(15).fill('');
-        const data = source?.data.datasets[0]?.data?.length ? [...source.data.datasets[0].data] : Array(15).fill(0);
+        const samples = this.chartSamples?.[key].slice(-this.activeTimeRange) ?? [];
+        const latest = samples.at(-1);
+        const empty = document.getElementById('chart-empty');
+        const wasHidden = canvas.hidden;
+        canvas.hidden = !latest;
+        if (empty) empty.hidden = Boolean(latest);
+        if (!latest || !Chart) return;
 
-        this.charts.pinned = new Chart(canvas.getContext('2d'), {
-            type: 'line',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: chartMeta[key].label,
-                    data: data,
-                    borderColor: chartMeta[key].color,
-                    backgroundColor: chartMeta[key].bg,
-                    borderWidth: 3,
-                    fill: true,
-                    tension: 0.4,
-                    pointRadius: 2,
-                    pointBackgroundColor: chartMeta[key].color,
-                    pointHoverRadius: 6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        grid: { color: 'rgba(150, 150, 150, 0.1)' }
-                    },
-                    x: {
-                        grid: { display: false }
-                    }
-                },
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        backgroundColor: 'rgba(15, 23, 42, 0.9)',
-                        padding: 10,
-                        cornerRadius: 8
-                    }
-                },
-                interaction: { intersect: false, mode: 'index' },
-                animation: false
-            }
-        });
+        canvas.setAttribute('role', 'img');
+        canvas.setAttribute('aria-label', `Tren ${meta.label}. ${samples.length} pembacaan. Terakhir ${chartNumber.format(latest.y)} ${meta.unit} pada ${chartTime.format(latest.x)}.`);
+        if (!this.charts.pinned) {
+            this.charts.pinned = this.createChartConfig(canvas, meta, samples);
+            this.refreshChartTheme();
+            return;
+        }
+
+        const chart = this.charts.pinned;
+        Object.assign(chart.data.datasets[0], { label: meta.label, unit: meta.unit, data: samples });
+        if (wasHidden) chart.resize();
+        chart.update('none');
+    },
+
+    refreshChartTheme: function () {
+        const chart = this.charts.pinned;
+        if (!chart) return;
+
+        const style = getComputedStyle(chart.canvas);
+        const color = name => style.getPropertyValue(name).trim();
+        const dataset = chart.data.datasets[0];
+        dataset.borderColor = color('--brand-primary');
+        dataset.backgroundColor = color('--brand-primary-light');
+        dataset.pointBackgroundColor = dataset.borderColor;
+        for (const scale of [chart.options.scales.x, chart.options.scales.y]) {
+            scale.ticks.color = color('--text-secondary');
+            scale.ticks.font = { family: style.fontFamily, size: 11, weight: 600 };
+            scale.grid.color = color('--border-color');
+            scale.border.color = color('--border-color');
+        }
+        const tooltip = chart.options.plugins.tooltip;
+        tooltip.backgroundColor = color('--text-primary');
+        tooltip.titleColor = color('--surface-card');
+        tooltip.bodyColor = color('--surface-card');
+        chart.update('none');
     },
 
     setupInputs: function () {
@@ -1436,12 +1576,7 @@ window.app = {
             document.documentElement.classList.remove('dark');
         }
     },
-    startClock: function () {
-        if (this.clockTimer) clearInterval(this.clockTimer);
-        const update = () => text('last-updated', this.state.lastSensorUpdate ? 'Data: ' + this._relTime(this.state.lastSensorUpdate) : 'Menunggu data sensor');
-        update();
-        this.clockTimer = setInterval(update, 10000);
-    }
+
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1451,6 +1586,8 @@ window.app = {
 // ─────────────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', async () => {
     app.initRouting();
+    app.syncThemeControls();
+    app.startLanding();
     const dialog = document.getElementById('login-modal');
     dialog.addEventListener('close', () => {
         document.body.style.overflow = '';
